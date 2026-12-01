@@ -230,7 +230,7 @@ export default {
         const deviceId = String(body.deviceId || "").trim();
         const prompt = String(body.prompt || "").trim();
         const systemPrompt = String(body.systemPrompt || "").trim();
-        const requestedModel = String(body.model || "gemini-2.5-flash").trim();
+        const requestedModel = String(body.model || "gemini-3.6-flash").trim();
 
         if (!accessKey) {
             return jsonResponse({ ok: false, error: "Thiếu mã khóa truy cập." }, 401);
@@ -287,9 +287,9 @@ export default {
         }
 
         const modelMap = {
-            "gemini-3.6-flash": "gemini-2.5-flash",
-            "gemini-3.6-flash-lite": "gemini-2.5-flash-lite",
-            "gemini-3.8-flash": "gemini-2.5-pro",
+            "gemini-3.6-flash": "gemini-3.6-flash",
+            "gemini-3.6-flash-lite": "gemini-3.6-flash-lite",
+            "gemini-3.8-flash": "gemini-3.8-pro",
         };
         const targetGeminiModel = modelMap[requestedModel] || requestedModel;
 
