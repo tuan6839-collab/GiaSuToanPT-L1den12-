@@ -150,9 +150,9 @@ export default {
 
         // Ánh xạ tên model từ giao diện sang endpoint Gemini API hợp lệ
         const modelMap = {
-            "gemini-3.6-flash": "gemini-2.5-flash",
-            "gemini-3.6-flash-lite": "gemini-2.5-flash-lite",
-            "gemini-3.8-flash": "gemini-2.5-pro",
+            "gemini-3.6-flash": "gemini-3.6-flash",
+            "gemini-3.6-flash-lite": "gemini-3.6-flash-lite",
+            "gemini-3.8-flash": "gemini-3.8-pro",
         };
         const targetGeminiModel = modelMap[requestedModel] || requestedModel;
 
