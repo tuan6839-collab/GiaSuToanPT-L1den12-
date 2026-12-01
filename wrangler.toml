@@ -1,0 +1,13 @@
+name = "quiet-glitter-7936"
+main = "worker.js"
+compatibility_date = "2025-11-01"
+
+# Khai báo KV Namespace để lưu trữ & kiểm soát mã khóa học sinh (TVD-XXXX-XXXX)
+# Thay thế id bằng KV Namespace ID thực tế của thầy trên Cloudflare Dashboard
+[[kv_namespaces]]
+binding = "KEYS_KV"
+id = "YOUR_KV_NAMESPACE_ID_HERE"
+
+# Ghi chú các biến bí mật (Secrets) cần thêm trên Cloudflare Dashboard -> Settings -> Variables and Secrets:
+# 1. GEMINI_API_KEY : Khóa API lấy từ Google AI Studio
+# 2. ADMIN_SECRET   : Mật khẩu quản trị dùng ở mục "Quản trị cấp mã khóa riêng" trên web

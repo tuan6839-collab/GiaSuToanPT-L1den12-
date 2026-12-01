@@ -1,0 +1,2943 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Gia Sư AI Toán Phổ Thông (Lớp 1 - 12, CT 2018)</title>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true,
+                packages: {'[+]': ['ams', 'noerrors', 'noundefined']}
+            },
+            loader: { load: ['[tex]/ams', '[tex]/noerrors', '[tex]/noundefined'] },
+            svg: { fontCache: 'global' },
+            startup: {
+                pageReady: () => {
+                    return MathJax.startup.defaultPageReady();
+                }
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --primary-dark: #1557b0;
+            --danger: #d93025;
+            --danger-dark: #a50e0e;
+            --success: #0f766e;
+            --success-dark: #115e59;
+            --accent: #4f46e5;
+            --bg: #eef2f6;
+            --card: #ffffff;
+            --border: #cbd5e1;
+            --text: #1e293b;
+            --muted: #64748b;
+            --soft-blue: #f8fafc;
+            --soft-pad: #f1f5f9;
+        }
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+        body {
+            font-family: "Times New Roman", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 12px;
+            line-height: 1.55;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .container {
+            width: 100%;
+            max-width: 1180px;
+            margin: 0 auto;
+            background: var(--card);
+            padding: 20px;
+            border-radius: 14px;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+            transition: max-width 0.2s ease, padding 0.2s ease;
+        }
+        body.mode-desktop-wide .container { max-width: 1400px; }
+        body.mode-desktop-compact .container { max-width: 920px; }
+        body.mode-mobile-sim .container {
+            max-width: 440px;
+            padding: 12px;
+            border-radius: 12px;
+            border: 2px solid #94a3b8;
+        }
+
+        header.app-header {
+            text-align: center;
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        h1 {
+            color: var(--primary);
+            margin: 0 0 6px 0;
+            font-size: clamp(18px, 2.6vw, 24px);
+            line-height: 1.3;
+        }
+        .subtitle {
+            color: var(--muted);
+            font-size: 13.5px;
+            margin-bottom: 8px;
+        }
+        .author-badge {
+            display: inline-block;
+            background: #eff6ff;
+            color: var(--primary-dark);
+            border: 1px solid #bfdbfe;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 13.5px;
+            font-weight: bold;
+        }
+
+        /* Thanh điều khiển bố cục & ẩn/hiện thông minh */
+        .view-control-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 8px 12px;
+            margin-bottom: 14px;
+        }
+        .view-group {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .view-label {
+            font-size: 13px;
+            font-weight: bold;
+            color: var(--muted);
+            margin-right: 2px;
+        }
+        .v-btn {
+            padding: 5px 10px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            background: #fff;
+            color: var(--text);
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.15s ease;
+        }
+        .v-btn:hover { background: #e2e8f0; }
+        .v-btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        /* Bố cục chia 2 cột linh hoạt trên màn hình máy tính */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            align-items: start;
+        }
+        @media (min-width: 960px) {
+            body:not(.mode-mobile-sim) .workspace-grid.split-active {
+                grid-template-columns: 1.05fr 0.95fr;
+            }
+        }
+        body.mode-mobile-sim .workspace-grid {
+            grid-template-columns: 1fr !important;
+        }
+
+        .hidden-section { display: none !important; }
+
+        .panel {
+            background: var(--soft-blue);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 14px;
+            min-width: 0;
+        }
+        details.settings-box {
+            background: var(--soft-blue);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+        details.settings-box > summary {
+            padding: 10px 14px;
+            font-weight: bold;
+            font-size: 14px;
+            color: var(--text);
+            cursor: pointer;
+            list-style: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #f1f5f9;
+            user-select: none;
+        }
+        details.settings-box > summary::-webkit-details-marker { display: none; }
+        details.settings-box > summary::after {
+            content: "▼ Mở";
+            font-size: 12.5px;
+            color: var(--primary);
+            font-weight: bold;
+        }
+        details.settings-box[open] > summary::after {
+            content: "▲ Thu gọn";
+        }
+        .settings-content {
+            padding: 14px;
+            border-top: 1px solid var(--border);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 165px 1fr;
+            gap: 12px;
+        }
+        .grid-2-even {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 200px 170px;
+            gap: 12px;
+        }
+        .grid-4 {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr 1fr 1fr;
+            gap: 10px;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            margin-top: 10px;
+            font-size: 14.5px;
+        }
+        label:first-child { margin-top: 0; }
+        input[type="text"],
+        input[type="password"],
+        input[type="url"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            max-width: 100%;
+            padding: 9px 11px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            background: #fff;
+            color: var(--text);
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: 2px solid rgba(26, 115, 232, 0.25);
+            border-color: var(--primary);
+        }
+        textarea { resize: vertical; }
+        .checkbox-inline {
+            display: inline-flex !important;
+            align-items: center;
+            gap: 6px;
+            font-weight: normal !important;
+            cursor: pointer;
+            margin-top: 8px !important;
+        }
+        .checkbox-inline input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+        }
+        .row-inline {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        .btn {
+            padding: 9px 13px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            color: #fff;
+            font-family: inherit;
+            transition: background 0.15s ease, transform 0.05s ease;
+        }
+        .btn:active:not(:disabled) { transform: scale(0.98); }
+        .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+        .btn-teal { background: var(--success); }
+        .btn-teal:hover:not(:disabled) { background: var(--success-dark); }
+        .btn-red { background: var(--danger); }
+        .btn-red:hover:not(:disabled) { background: var(--danger-dark); }
+        .btn-blue { background: var(--primary); }
+        .btn-blue:hover:not(:disabled) { background: var(--primary-dark); }
+        .btn-indigo { background: var(--accent); }
+        .btn-indigo:hover:not(:disabled) { background: #4338ca; }
+        .btn-ghost {
+            background: #fff;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        .btn-ghost:hover:not(:disabled) { background: var(--soft-pad); }
+        .btn-mt-toggle {
+            background: #eff6ff;
+            color: var(--primary-dark);
+            border: 1px solid #93c5fd;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            font-size: 14px;
+        }
+        .btn-mt-toggle:hover { background: #dbeafe; }
+
+        .status-bar {
+            margin-top: 10px;
+            padding: 8px 12px;
+            border-radius: 7px;
+            font-size: 13.5px;
+            background: var(--soft-pad);
+            border: 1px solid #e2e8f0;
+            word-break: break-word;
+        }
+        .status-bar.ok { background: #dcfce7; color: #166534; border-color: #86efac; }
+        .status-bar.err { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+        .issued-box {
+            margin-top: 10px;
+            padding: 10px 12px;
+            background: #ecfdf5;
+            border: 1px solid #6ee7b7;
+            border-radius: 8px;
+            font-size: 14px;
+            display: none;
+            word-break: break-word;
+        }
+
+        .formula-control-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding: 8px 12px;
+            background: var(--soft-pad);
+            border-radius: 8px;
+            margin-top: 10px;
+            border: 1px solid #e2e8f0;
+        }
+        .target-radios {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            font-size: 14px;
+        }
+        .target-radios label {
+            margin: 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: normal;
+            cursor: pointer;
+        }
+        .target-radios input[type="radio"] { width: auto; margin: 0; }
+
+        /* Bảng công thức MathType 7.x chuẩn hiển thị + kí hiệu toán học rõ ràng */
+        .mathtype-drawer {
+            display: none;
+            margin-top: 10px;
+            background: #ffffff;
+            border: 1px solid #93c5fd;
+            border-radius: 10px;
+            padding: 10px;
+            box-shadow: 0 4px 12px rgba(26, 115, 232, 0.08);
+            width: 100%;
+            max-width: 100%;
+            overflow: hidden;
+        }
+        .mathtype-drawer.open { display: block; }
+        .mt-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .mt-title { font-weight: bold; font-size: 13.5px; color: var(--primary-dark); }
+        .mt-search-row {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            flex-wrap: wrap;
+            flex: 1;
+            justify-content: flex-end;
+            min-width: 200px;
+        }
+        .mt-search-row input {
+            flex: 1;
+            min-width: 150px;
+            max-width: 260px;
+            padding: 5px 9px;
+            font-size: 13px;
+            border-radius: 6px;
+        }
+        .mt-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+        .mt-tab {
+            padding: 5px 9px;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            color: var(--text);
+            border-radius: 6px;
+            font-size: 12.5px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .mt-tab.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+        .mt-group {
+            display: none;
+            grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+            gap: 6px;
+            max-height: 290px;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+        .mt-group.active { display: grid; }
+        .sym-btn {
+            padding: 6px 4px;
+            border: 1px solid #cbd5e1;
+            background: #fff;
+            border-radius: 6px;
+            cursor: pointer;
+            min-height: 52px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            font-size: 13.5px;
+            touch-action: manipulation;
+            overflow: hidden;
+            text-align: center;
+            line-height: 1.2;
+        }
+        .sym-btn .sym-tex {
+            font-size: 15px;
+            font-weight: bold;
+            color: #0f172a;
+        }
+        .sym-btn .sym-sub {
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: normal;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+        .sym-btn mjx-container {
+            margin: 0 !important;
+            max-width: 100%;
+            overflow: hidden;
+        }
+        .sym-btn:hover, .sym-btn:active {
+            background: #e8f0fe;
+            border-color: var(--primary);
+        }
+        .mt-preview-box {
+            margin-top: 10px;
+            padding: 8px 12px;
+            background: #f8fafc;
+            border: 1px dashed #94a3b8;
+            border-radius: 8px;
+            font-size: 15px;
+            min-height: 44px;
+            overflow-x: auto;
+        }
+        .mt-preview-label {
+            font-size: 12px;
+            font-weight: bold;
+            color: var(--muted);
+            margin-bottom: 3px;
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 12px;
+        }
+        .action-grid .btn {
+            padding: 11px 10px;
+            font-size: 14.5px;
+            min-height: 46px;
+        }
+
+        .output-wrap {
+            border: 1px solid #bfdbfe;
+            border-left: 5px solid var(--primary);
+            background: #f8fbff;
+            border-radius: 10px;
+            padding: 15px;
+            min-width: 0;
+        }
+        .output-wrap.empty-state {
+            border-left-color: #94a3b8;
+            background: #f8fafc;
+            border-color: #cbd5e1;
+        }
+        .output-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #dbeafe;
+        }
+        .output-title { font-weight: bold; color: var(--primary-dark); font-size: 15px; }
+        .output-body {
+            font-size: 15.5px;
+            line-height: 1.65;
+            overflow-x: auto;
+            word-wrap: break-word;
+        }
+        .output-body mjx-container[display="true"] {
+            overflow-x: auto;
+            overflow-y: hidden;
+            max-width: 100%;
+            padding: 4px 0;
+        }
+        .output-body h3, .output-body h4 { margin: 12px 0 6px 0; color: var(--primary-dark); }
+        .output-body p { margin: 6px 0; }
+        .output-body ul, .output-body ol { margin: 6px 0 10px 22px; }
+        .output-meta {
+            margin-top: 12px;
+            padding-top: 8px;
+            border-top: 1px solid #dbeafe;
+            font-size: 12.5px;
+            color: var(--muted);
+        }
+        .err-box {
+            background: #fff1f2;
+            color: #991b1b;
+            border: 1px solid #fecdd3;
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        /* ================= XƯỞNG VẼ TOÁN HỌC TRỰC QUAN TRỰC TIẾP ================= */
+        .visual-studio-panel {
+            margin-top: 16px;
+            background: #ffffff;
+            border: 1.5px solid #93c5fd;
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 4px 16px rgba(26, 115, 232, 0.06);
+        }
+        .vs-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid #dbeafe;
+        }
+        .vs-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .vs-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+        .vs-tab {
+            padding: 8px 12px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: var(--text);
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 13.5px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.15s ease;
+        }
+        .vs-tab:hover { background: #e2e8f0; }
+        .vs-tab.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+        .vs-workspace {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 16px;
+            align-items: start;
+        }
+        @media (max-width: 900px) {
+            .vs-workspace { grid-template-columns: 1fr; }
+        }
+        body.mode-mobile-sim .vs-workspace { grid-template-columns: 1fr !important; }
+        .vs-controls {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 12px;
+        }
+        .vs-pane { display: none; }
+        .vs-pane.active { display: block; }
+        .vs-canvas-box {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: auto;
+        }
+        .vs-canvas-toolbar {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .vs-hint {
+            font-size: 12.5px;
+            color: var(--muted);
+            margin-top: 6px;
+            line-height: 1.4;
+        }
+        .vs-preset-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 6px;
+        }
+        .vs-chip {
+            padding: 4px 8px;
+            font-size: 12px;
+            border-radius: 6px;
+            border: 1px solid #bfdbfe;
+            background: #eff6ff;
+            color: var(--primary-dark);
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+        }
+        .vs-chip:hover { background: #dbeafe; }
+
+        /* Nhúng đồ họa tự động trong lời giải AI */
+        .ai-visual-embed {
+            margin: 12px 0;
+            padding: 10px;
+            background: #fff;
+            border: 1px solid #bfdbfe;
+            border-radius: 10px;
+            text-align: center;
+            overflow-x: auto;
+        }
+        .ai-visual-caption {
+            font-size: 13px;
+            font-weight: bold;
+            color: var(--primary-dark);
+            margin-bottom: 6px;
+        }
+
+        .history-list { margin-top: 8px; display: grid; gap: 8px; }
+        .history-item {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 9px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            font-size: 13.5px;
+        }
+        .history-text {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1;
+        }
+
+        footer.app-footer {
+            margin-top: 18px;
+            padding-top: 12px;
+            border-top: 1px solid #e2e8f0;
+            text-align: center;
+            font-size: 13.5px;
+            color: var(--muted);
+        }
+        footer.app-footer strong { color: var(--text); }
+
+        @media (max-width: 780px) {
+            .grid-4 { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 720px) {
+            body { padding: 6px; }
+            .container { padding: 12px; border-radius: 10px; }
+            h1 { font-size: 18.5px; }
+            .subtitle { font-size: 12.5px; }
+            .grid-2, .grid-2-even, .grid-3, .grid-4, .action-grid { grid-template-columns: 1fr; }
+            .panel { padding: 11px; }
+            input[type="text"], input[type="password"], input[type="url"], input[type="number"], select, textarea {
+                font-size: 16px;
+                padding: 9px 10px;
+            }
+            .formula-control-bar { flex-direction: column; align-items: stretch; }
+            .btn-mt-toggle { width: 100%; justify-content: center; padding: 10px; }
+            .mt-tabs {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                padding-bottom: 5px;
+                -webkit-overflow-scrolling: touch;
+            }
+            .mt-tab { white-space: nowrap; flex: 0 0 auto; padding: 7px 10px; }
+            .mt-group { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; max-height: 240px; }
+            .sym-btn { min-height: 48px; font-size: 13px; padding: 4px 2px; }
+            .history-item { flex-direction: column; align-items: stretch; }
+            .history-text { white-space: normal; }
+        }
+        body.mode-mobile-sim .grid-2,
+        body.mode-mobile-sim .grid-2-even,
+        body.mode-mobile-sim .grid-3,
+        body.mode-mobile-sim .grid-4,
+        body.mode-mobile-sim .action-grid {
+            grid-template-columns: 1fr !important;
+        }
+        body.mode-mobile-sim .mt-tabs {
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+        body.mode-mobile-sim .mt-tab { white-space: nowrap; flex: 0 0 auto; }
+        body.mode-mobile-sim .mt-group { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+    </style>
+    <script src="config.js"></script>
+</head>
+<body>
+<div class="container">
+    <header class="app-header">
+        <h1>GIA SƯ AI TOÁN PHỔ THÔNG (LỚP 1 - 12, CT 2018)</h1>
+        <div class="subtitle">Sửa lỗi bài làm &bull; Hướng dẫn kiến thức nền tảng &bull; Vẽ đồ thị, Bảng biến thiên, Thống kê &amp; Hình học trực tiếp</div>
+        <div class="author-badge">Tác giả: Nguyễn Anh Tuấn &ndash; THPT Trần Văn Dư</div>
+    </header>
+
+    <!-- Thanh điều khiển giao diện thông minh -->
+    <div class="view-control-bar" role="region" aria-label="Điều khiển giao diện làm việc">
+        <div class="view-group">
+            <span class="view-label">Màn hình:</span>
+            <button type="button" id="btnViewAuto" class="v-btn active" onclick="setViewportMode('auto')">Tự động</button>
+            <button type="button" id="btnViewDesktop" class="v-btn" onclick="setViewportMode('desktop')">Máy tính (2 cột)</button>
+            <button type="button" id="btnViewMobile" class="v-btn" onclick="setViewportMode('mobile')">Điện thoại (Gọn)</button>
+        </div>
+        <div class="view-group">
+            <span class="view-label">Ẩn/Hiện:</span>
+            <button type="button" id="btnTogAccess" class="v-btn active" onclick="toggleSection('secAccess', 'btnTogAccess')">Mã khóa</button>
+            <button type="button" id="btnTogVisual" class="v-btn active" onclick="toggleSection('secVisualStudio', 'btnTogVisual')">Xưởng vẽ trực tiếp</button>
+            <button type="button" id="btnTogAdmin" class="v-btn" onclick="toggleSection('secAdmin', 'btnTogAdmin')">Cài đặt &amp; Cấp mã</button>
+            <button type="button" id="btnTogHistory" class="v-btn active" onclick="toggleSection('secHistory', 'btnTogHistory')">Lịch sử</button>
+            <button type="button" id="btnFocusMode" class="v-btn" onclick="toggleFocusMode()">Chế độ tập trung</button>
+        </div>
+    </div>
+
+    <!-- Khu vực Mã khóa người dùng -->
+    <div id="secAccess" class="panel">
+        <div class="grid-2">
+            <div>
+                <label for="accessKey">Mã khóa truy cập của em</label>
+                <input type="password" id="accessKey" placeholder="Ví dụ: TVD-A9K2-M4P7..." autocomplete="off" spellcheck="false">
+            </div>
+            <div>
+                <label>Trạng thái mã khóa &amp; thiết bị</label>
+                <div id="quotaBox" class="status-bar" style="margin-top:0;">Chưa sử dụng mã khóa trên thiết bị này (Hạn mặc định: 365 ngày).</div>
+            </div>
+        </div>
+        <div class="row-inline">
+            <label class="checkbox-inline" style="margin-top:0 !important;">
+                <input type="checkbox" id="rememberKey" checked onchange="syncSavedAccessKey()">
+                Ghi nhớ mã khóa trên thiết bị này
+            </label>
+            <button type="button" class="btn btn-ghost" onclick="clearSavedKey()">Xóa mã đã lưu</button>
+        </div>
+    </div>
+
+    <!-- Khu vực Cài đặt Worker & Cấp mã -->
+    <div id="secAdmin" class="hidden-section">
+        <details class="settings-box" open>
+            <summary>Cài đặt kết nối AI &amp; Mức độ hỗ trợ (Mặc định: Chuẩn chương trình)</summary>
+            <div class="settings-content">
+                <div class="grid-3">
+                    <div>
+                        <label for="workerUrl">Máy chủ Cloudflare Worker</label>
+                        <input type="url" id="workerUrl" value="https://quiet-glitter-7936.tuan6839.workers.dev" spellcheck="false">
+                    </div>
+                    <div>
+                        <label for="model">Mô hình Gemini</label>
+                        <select id="model">
+                            <option value="gemini-3.6-flash" selected>Gemini 3.6 Flash (khuyên nghị)</option>
+                            <option value="gemini-3.6-flash-lite">Gemini 3.6 Flash-Lite (nhanh)</option>
+                            <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="difficulty">Mức độ hỗ trợ</label>
+                        <select id="difficulty">
+                            <option value="co_ban">Mất gốc / Cơ bản</option>
+                            <option value="chuan" selected>Chuẩn chương trình</option>
+                            <option value="nang_cao">Vận dụng / Nâng cao</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row-inline">
+                    <button type="button" id="btnCheck" class="btn btn-teal" onclick="checkWorker()">Kiểm tra kết nối Worker</button>
+                </div>
+                <div id="workerStatus" class="status-bar" role="status">Sẵn sàng kết nối qua Cloudflare Worker.</div>
+            </div>
+        </details>
+
+        <details class="settings-box">
+            <summary>Quản trị cấp mã khóa riêng cho học sinh / người dùng (365 ngày &bull; Hỗ trợ lượt vô hạn)</summary>
+            <div class="settings-content">
+                <div class="grid-4">
+                    <div>
+                        <label for="adminSecret">Mã quản trị (ADMIN_SECRET)</label>
+                        <input type="password" id="adminSecret" placeholder="Nhập ADMIN_SECRET trên Worker...">
+                    </div>
+                    <div>
+                        <label for="issueName">Tên người dùng / Học sinh</label>
+                        <input type="text" id="issueName" placeholder="Ví dụ: Nguyễn Văn A">
+                    </div>
+                    <div>
+                        <label for="issueMax">Số lượt tối đa</label>
+                        <input type="number" id="issueMax" value="100" min="1" step="1">
+                    </div>
+                    <div>
+                        <label for="issueDays">Thời hạn (ngày)</label>
+                        <input type="number" id="issueDays" value="365" min="1" max="3650" step="1">
+                    </div>
+                </div>
+                <div class="row-inline">
+                    <label class="checkbox-inline" style="margin-top:0 !important;">
+                        <input type="checkbox" id="issueUnlimited" onchange="toggleMaxInput()">
+                        <strong>Lượt dùng VÔ HẠN (không giới hạn số lần hỏi)</strong>
+                    </label>
+                </div>
+                <div class="row-inline">
+                    <button type="button" id="btnIssueKey" class="btn btn-indigo" onclick="issueAccessKey()">Tạo mã khóa mới (365 ngày)</button>
+                </div>
+                <div id="issuedResult" class="issued-box"></div>
+            </div>
+        </details>
+    </div>
+
+    <!-- Không gian làm việc chính -->
+    <div id="workspaceGrid" class="workspace-grid split-active">
+        <!-- CỘT TRÁI: Nhập đề bài, bài làm & Bảng công thức MathType -->
+        <div class="panel" style="margin-bottom:0;">
+            <div class="grid-2">
+                <div>
+                    <label for="grade">Khối lớp</label>
+                    <select id="grade" onchange="onGradeChange()"></select>
+                </div>
+                <div>
+                    <label for="topic">Chuyên đề Toán (CT GDPT 2018)</label>
+                    <select id="topic"></select>
+                </div>
+            </div>
+
+            <label for="problem">Đề bài / Câu hỏi / Bài toán cần giải</label>
+            <textarea id="problem" rows="3" oninput="updateLivePreview()" onfocus="setTargetField('problem')" placeholder="Nhập đề bài hoặc mở bàn phím MathType bên dưới để chèn công thức..."></textarea>
+
+            <label for="work">Bài làm của học sinh / Chỗ đang vướng mắc</label>
+            <textarea id="work" rows="4" oninput="updateLivePreview()" onfocus="setTargetField('work')" placeholder="Nhập các bước giải của em để AI kiểm tra lỗi sai, hoặc để trống nếu cần hướng dẫn từ đầu..."></textarea>
+
+            <div class="formula-control-bar">
+                <button type="button" id="btnToggleMT" class="btn btn-mt-toggle" aria-expanded="false" onclick="toggleMathType()">
+                    <span>&#9000; Mở bảng công thức MathType 7.x</span>
+                </button>
+                <div class="target-radios">
+                    <strong>Chèn vào:</strong>
+                    <label><input type="radio" name="targetInput" value="problem" onchange="updateLivePreview()"> Đề bài</label>
+                    <label><input type="radio" name="targetInput" value="work" checked onchange="updateLivePreview()"> Bài làm</label>
+                </div>
+            </div>
+
+            <div id="mathTypeDrawer" class="mathtype-drawer" aria-label="Bảng nhập công thức MathType 7.x đầy đủ">
+                <div class="mt-header">
+                    <span class="mt-title">BẢNG CÔNG THỨC MATHTYPE 7.x (KÝ HIỆU TOÁN HỌC &amp; TÊN GỌI)</span>
+                    <div class="mt-search-row">
+                        <input type="text" id="mtSearchInput" oninput="filterMathTypeSymbols(this.value)" placeholder="Tìm: tích phân, vectơ, hệ, lim, gcd...">
+                        <button type="button" class="btn btn-ghost" style="padding:5px 8px; font-size:12.5px;" onclick="insertSymbol('$$...$$')">Khối <code>$$</code></button>
+                    </div>
+                </div>
+
+                <div class="mt-tabs" role="tablist">
+                    <button type="button" class="mt-tab active" onclick="switchTab(event, 'tab-basic')">1. Số &amp; So sánh</button>
+                    <button type="button" class="mt-tab" onclick="switchTab(event, 'tab-frac-root')">2. Phân số, Mũ, Căn</button>
+                    <button type="button" class="mt-tab" onclick="switchTab(event, 'tab-alg')">3. Hàm số, Log, BĐT</button>
+                    <button type="button" class="mt-tab" onclick="switchTab(event, 'tab-sets')">4. Tập hợp &amp; Logic</button>
+                    <button type="button" class="mt-tab" onclick="switchTab(event, 'tab-geo')">5. Hình học &amp; Vectơ</button>
+                    <button type="button" class="mt-tab" onclick="switchTab(event, 'tab-trig')">6. Lượng giác</button>
+                    <button type="button" class="mt-tab" onclick="switchTab(event, 'tab-calc')">7. Giới hạn &amp; Đạo hàm</button>
+                    <button type="button" class="mt-tab" onclick="switchTab(event, 'tab-int')">8. Tích phân &amp; Tổng</button>
+                    <button type="button" class="mt-tab" onclick="switchTab(event, 'tab-comb')">9. Tổ hợp &amp; Xác suất</button>
+                    <button type="button" class="mt-tab" onclick="switchTab(event, 'tab-sys')">10. Hệ PT &amp; Ma trận</button>
+                    <button type="button" class="mt-tab" onclick="switchTab(event, 'tab-greek')">11. Hy Lạp &amp; Đặc biệt</button>
+                </div>
+
+                <!-- TAB 1: Số học & So sánh (Có ký hiệu Toán học + chú thích Việt hóa cho mọi nút) -->
+                <div id="tab-basic" class="mt-group active">
+                    <button type="button" class="sym-btn" data-kw="cộng plus" onclick="insertSymbol('$+$')"><span class="sym-tex">$+$</span><span class="sym-sub">Cộng</span></button>
+                    <button type="button" class="sym-btn" data-kw="trừ minus" onclick="insertSymbol('$-$')"><span class="sym-tex">$-$</span><span class="sym-sub">Trừ</span></button>
+                    <button type="button" class="sym-btn" data-kw="nhân times" onclick="insertSymbol('$\\times$')"><span class="sym-tex">$\\times$</span><span class="sym-sub">Nhân (×)</span></button>
+                    <button type="button" class="sym-btn" data-kw="nhân chấm cdot" onclick="insertSymbol('$\\cdot$')"><span class="sym-tex">$\\cdot$</span><span class="sym-sub">Nhân (·)</span></button>
+                    <button type="button" class="sym-btn" data-kw="chia div" onclick="insertSymbol('$\\div$')"><span class="sym-tex">$\\div$</span><span class="sym-sub">Chia (÷)</span></button>
+                    <button type="button" class="sym-btn" data-kw="cộng trừ pm" onclick="insertSymbol('$\\pm$')"><span class="sym-tex">$\\pm$</span><span class="sym-sub">Cộng trừ (±)</span></button>
+                    <button type="button" class="sym-btn" data-kw="trừ cộng mp" onclick="insertSymbol('$\\mp$')"><span class="sym-tex">$\\mp$</span><span class="sym-sub">Trừ cộng (∓)</span></button>
+                    <button type="button" class="sym-btn" data-kw="bằng equal" onclick="insertSymbol('$=$')"><span class="sym-tex">$=$</span><span class="sym-sub">Bằng</span></button>
+                    <button type="button" class="sym-btn" data-kw="khác ne not equal" onclick="insertSymbol('$\\ne$')"><span class="sym-tex">$\\ne$</span><span class="sym-sub">Khác (≠)</span></button>
+                    <button type="button" class="sym-btn" data-kw="xấp xỉ gần bằng approx" onclick="insertSymbol('$\\approx$')"><span class="sym-tex">$\\approx$</span><span class="sym-sub">Xấp xỉ (≈)</span></button>
+                    <button type="button" class="sym-btn" data-kw="đồng nhất đồng dư equiv" onclick="insertSymbol('$\\equiv$')"><span class="sym-tex">$\\equiv$</span><span class="sym-sub">Đồng dư (≡)</span></button>
+                    <button type="button" class="sym-btn" data-kw="tương đương sim" onclick="insertSymbol('$\\sim$')"><span class="sym-tex">$\\sim$</span><span class="sym-sub">Đồng dạng (~)</span></button>
+                    <button type="button" class="sym-btn" data-kw="bé hơn less" onclick="insertSymbol('$<$')"><span class="sym-tex">$<$</span><span class="sym-sub">Bé hơn</span></button>
+                    <button type="button" class="sym-btn" data-kw="lớn hơn greater" onclick="insertSymbol('$>$')"><span class="sym-tex">$>$</span><span class="sym-sub">Lớn hơn</span></button>
+                    <button type="button" class="sym-btn" data-kw="bé hơn hoặc bằng le" onclick="insertSymbol('$\\le$')"><span class="sym-tex">$\\le$</span><span class="sym-sub">Bé hơn/bằng</span></button>
+                    <button type="button" class="sym-btn" data-kw="lớn hơn hoặc bằng ge" onclick="insertSymbol('$\\ge$')"><span class="sym-tex">$\\ge$</span><span class="sym-sub">Lớn hơn/bằng</span></button>
+                    <button type="button" class="sym-btn" data-kw="rất nhỏ ll" onclick="insertSymbol('$\\ll$')"><span class="sym-tex">$\\ll$</span><span class="sym-sub">Rất nhỏ (≪)</span></button>
+                    <button type="button" class="sym-btn" data-kw="rất lớn gg" onclick="insertSymbol('$\\gg$')"><span class="sym-tex">$\\gg$</span><span class="sym-sub">Rất lớn (≫)</span></button>
+                    <button type="button" class="sym-btn" data-kw="chia hết mid ước của" onclick="insertSymbol('$a \\mid b$')"><span class="sym-tex">$a \\mid b$</span><span class="sym-sub">a là ước b</span></button>
+                    <button type="button" class="sym-btn" data-kw="không chia hết nmid" onclick="insertSymbol('$a \\nmid b$')"><span class="sym-tex">$a \\nmid b$</span><span class="sym-sub">Không ước</span></button>
+                    <button type="button" class="sym-btn" data-kw="ước chung lớn nhất ƯCLN gcd" onclick="insertSymbol('$\\text{ƯCLN}(a,b)$')"><span class="sym-tex">$\\text{ƯCLN}(a,b)$</span><span class="sym-sub">Ước chung LN</span></button>
+                    <button type="button" class="sym-btn" data-kw="bội chung nhỏ nhất BCNN lcm" onclick="insertSymbol('$\\text{BCNN}(a,b)$')"><span class="sym-tex">$\\text{BCNN}(a,b)$</span><span class="sym-sub">Bội chung NN</span></button>
+                    <button type="button" class="sym-btn" data-kw="phần trăm percent" onclick="insertSymbol('$\\%$')"><span class="sym-tex">$\\%$</span><span class="sym-sub">Phần trăm</span></button>
+                    <button type="button" class="sym-btn" data-kw="vô cùng vô cực infinity" onclick="insertSymbol('$\\infty$')"><span class="sym-tex">$\\infty$</span><span class="sym-sub">Vô cực (∞)</span></button>
+                </div>
+
+                <!-- TAB 2: Phân số, Mũ & Căn -->
+                <div id="tab-frac-root" class="mt-group">
+                    <button type="button" class="sym-btn" data-kw="phân số frac" onclick="insertSymbol('$\\frac{a}{b}$')"><span class="sym-tex">$\\frac{a}{b}$</span><span class="sym-sub">Phân số</span></button>
+                    <button type="button" class="sym-btn" data-kw="phân số lớn dfrac" onclick="insertSymbol('$\\dfrac{a}{b}$')"><span class="sym-tex">$\\dfrac{a}{b}$</span><span class="sym-sub">Phân số lớn</span></button>
+                    <button type="button" class="sym-btn" data-kw="hỗn số mixed" onclick="insertSymbol('$a\\frac{b}{c}$')"><span class="sym-tex">$a\\frac{b}{c}$</span><span class="sym-sub">Hỗn số</span></button>
+                    <button type="button" class="sym-btn" data-kw="phân số nhiều tầng" onclick="insertSymbol('$\\dfrac{\\frac{a}{b}}{\\frac{c}{d}}$')"><span class="sym-tex">$\\dfrac{a/b}{c/d}$</span><span class="sym-sub">Phân số tầng</span></button>
+                    <button type="button" class="sym-btn" data-kw="bình phương mũ 2" onclick="insertSymbol('$x^{2}$')"><span class="sym-tex">$x^{2}$</span><span class="sym-sub">Bình phương</span></button>
+                    <button type="button" class="sym-btn" data-kw="lập phương mũ 3" onclick="insertSymbol('$x^{3}$')"><span class="sym-tex">$x^{3}$</span><span class="sym-sub">Lập phương</span></button>
+                    <button type="button" class="sym-btn" data-kw="lũy thừa mũ n" onclick="insertSymbol('$x^{n}$')"><span class="sym-tex">$x^{n}$</span><span class="sym-sub">Mũ n</span></button>
+                    <button type="button" class="sym-btn" data-kw="mũ âm nghịch đảo" onclick="insertSymbol('$x^{-1}$')"><span class="sym-tex">$x^{-1}$</span><span class="sym-sub">Nghịch đảo</span></button>
+                    <button type="button" class="sym-btn" data-kw="chỉ số dưới x1" onclick="insertSymbol('$x_{1}$')"><span class="sym-tex">$x_{1}$</span><span class="sym-sub">Chỉ số x₁</span></button>
+                    <button type="button" class="sym-btn" data-kw="chỉ số dưới xn" onclick="insertSymbol('$x_{n}$')"><span class="sym-tex">$x_{n}$</span><span class="sym-sub">Chỉ số xₙ</span></button>
+                    <button type="button" class="sym-btn" data-kw="mũ và chỉ số dưới" onclick="insertSymbol('$x_{i}^{2}$')"><span class="sym-tex">$x_{i}^{2}$</span><span class="sym-sub">Mũ &amp; chỉ số</span></button>
+                    <button type="button" class="sym-btn" data-kw="căn bậc hai sqrt" onclick="insertSymbol('$\\sqrt{x}$')"><span class="sym-tex">$\\sqrt{x}$</span><span class="sym-sub">Căn bậc 2</span></button>
+                    <button type="button" class="sym-btn" data-kw="căn bậc ba" onclick="insertSymbol('$\\sqrt[3]{x}$')"><span class="sym-tex">$\\sqrt[3]{x}$</span><span class="sym-sub">Căn bậc 3</span></button>
+                    <button type="button" class="sym-btn" data-kw="căn bậc n" onclick="insertSymbol('$\\sqrt[n]{x}$')"><span class="sym-tex">$\\sqrt[n]{x}$</span><span class="sym-sub">Căn bậc n</span></button>
+                    <button type="button" class="sym-btn" data-kw="căn phân số" onclick="insertSymbol('$\\sqrt{\\frac{a}{b}}$')"><span class="sym-tex">$\\sqrt{\\frac{a}{b}}$</span><span class="sym-sub">Căn phân số</span></button>
+                    <button type="button" class="sym-btn" data-kw="giá trị tuyệt đối abs" onclick="insertSymbol('$|x|$')"><span class="sym-tex">$|x|$</span><span class="sym-sub">Trị tuyệt đối</span></button>
+                </div>
+
+                <!-- TAB 3: Hàm số, Log & BĐT -->
+                <div id="tab-alg" class="mt-group">
+                    <button type="button" class="sym-btn" data-kw="hàm số f(x)" onclick="insertSymbol('$f(x)$')"><span class="sym-tex">$f(x)$</span><span class="sym-sub">Hàm số</span></button>
+                    <button type="button" class="sym-btn" data-kw="hàm hợp f(g(x))" onclick="insertSymbol('$f(g(x))$')"><span class="sym-tex">$f(g(x))$</span><span class="sym-sub">Hàm hợp</span></button>
+                    <button type="button" class="sym-btn" data-kw="hàm ngược f^-1" onclick="insertSymbol('$f^{-1}(x)$')"><span class="sym-tex">$f^{-1}(x)$</span><span class="sym-sub">Hàm ngược</span></button>
+                    <button type="button" class="sym-btn" data-kw="ánh xạ to mapsto" onclick="insertSymbol('$f: X \\to Y$')"><span class="sym-tex">$f:X\\to Y$</span><span class="sym-sub">Ánh xạ</span></button>
+                    <button type="button" class="sym-btn" data-kw="tập xác định D" onclick="insertSymbol('$D = \\mathbb{R} \\setminus \\{0\\}$')"><span class="sym-tex">$D=\\mathbb{R}\\setminus\\{0\\}$</span><span class="sym-sub">Tập xác định</span></button>
+                    <button type="button" class="sym-btn" data-kw="biệt thức delta" onclick="insertSymbol('$\\Delta = b^{2}-4ac$')"><span class="sym-tex">$\\Delta=b^2-4ac$</span><span class="sym-sub">Biệt thức Δ</span></button>
+                    <button type="button" class="sym-btn" data-kw="delta phẩy" onclick="insertSymbol('$\\Delta\' = b\'^{2}-ac$')"><span class="sym-tex">$\\Delta\'$</span><span class="sym-sub">Biệt thức Δ'</span></button>
+                    <button type="button" class="sym-btn" data-kw="logarit cơ số a" onclick="insertSymbol('$\\log_{a} b$')"><span class="sym-tex">$\\log_{a} b$</span><span class="sym-sub">Lôgarit cơ số a</span></button>
+                    <button type="button" class="sym-btn" data-kw="logarit thập phân log" onclick="insertSymbol('$\\log x$')"><span class="sym-tex">$\\log x$</span><span class="sym-sub">Lôgarit thập phân</span></button>
+                    <button type="button" class="sym-btn" data-kw="logarit tự nhiên ln" onclick="insertSymbol('$\\ln x$')"><span class="sym-tex">$\\ln x$</span><span class="sym-sub">Lôgarit tự nhiên</span></button>
+                    <button type="button" class="sym-btn" data-kw="hàm mũ e^x" onclick="insertSymbol('$e^{x}$')"><span class="sym-tex">$e^{x}$</span><span class="sym-sub">Hàm mũ eˣ</span></button>
+                    <button type="button" class="sym-btn" data-kw="hàm mũ a^x" onclick="insertSymbol('$a^{x}$')"><span class="sym-tex">$a^{x}$</span><span class="sym-sub">Hàm mũ aˣ</span></button>
+                    <button type="button" class="sym-btn" data-kw="phần nguyên floor" onclick="insertSymbol('$\\lfloor x \\rfloor$')"><span class="sym-tex">$\\lfloor x \\rfloor$</span><span class="sym-sub">Phần nguyên [x]</span></button>
+                    <button type="button" class="sym-btn" data-kw="làm tròn lên ceil" onclick="insertSymbol('$\\lceil x \\rceil$')"><span class="sym-tex">$\\lceil x \\rceil$</span><span class="sym-sub">Làm tròn trên</span></button>
+                    <button type="button" class="sym-btn" data-kw="giá trị lớn nhất GTLN max" onclick="insertSymbol('$\\max_{x \\in D} f(x)$')"><span class="sym-tex">$\\max_{x\\in D} f(x)$</span><span class="sym-sub">GTLN (max)</span></button>
+                    <button type="button" class="sym-btn" data-kw="giá trị nhỏ nhất GTNN min" onclick="insertSymbol('$\\min_{x \\in D} f(x)$')"><span class="sym-tex">$\\min_{x\\in D} f(x)$</span><span class="sym-sub">GTNN (min)</span></button>
+                </div>
+
+                <!-- TAB 4: Tập hợp, Khoảng & Logic -->
+                <div id="tab-sets" class="mt-group">
+                    <button type="button" class="sym-btn" data-kw="thuộc in" onclick="insertSymbol('$\\in$')"><span class="sym-tex">$\\in$</span><span class="sym-sub">Thuộc (∈)</span></button>
+                    <button type="button" class="sym-btn" data-kw="không thuộc notin" onclick="insertSymbol('$\\notin$')"><span class="sym-tex">$\\notin$</span><span class="sym-sub">Không thuộc (∉)</span></button>
+                    <button type="button" class="sym-btn" data-kw="tập con subset" onclick="insertSymbol('$\\subset$')"><span class="sym-tex">$\\subset$</span><span class="sym-sub">Tập con (⊂)</span></button>
+                    <button type="button" class="sym-btn" data-kw="tập con bằng subseteq" onclick="insertSymbol('$\\subseteq$')"><span class="sym-tex">$\\subseteq$</span><span class="sym-sub">Con/bằng (⊆)</span></button>
+                    <button type="button" class="sym-btn" data-kw="chứa supset" onclick="insertSymbol('$\\supset$')"><span class="sym-tex">$\\supset$</span><span class="sym-sub">Chứa (⊃)</span></button>
+                    <button type="button" class="sym-btn" data-kw="hợp cup union" onclick="insertSymbol('$\\cup$')"><span class="sym-tex">$\\cup$</span><span class="sym-sub">Hợp (∪)</span></button>
+                    <button type="button" class="sym-btn" data-kw="giao cap intersection" onclick="insertSymbol('$\\cap$')"><span class="sym-tex">$\\cap$</span><span class="sym-sub">Giao (∩)</span></button>
+                    <button type="button" class="sym-btn" data-kw="hiệu hai tập setminus" onclick="insertSymbol('$\\setminus$')"><span class="sym-tex">$\\setminus$</span><span class="sym-sub">Hiệu tập (∖)</span></button>
+                    <button type="button" class="sym-btn" data-kw="tập rỗng emptyset" onclick="insertSymbol('$\\emptyset$')"><span class="sym-tex">$\\emptyset$</span><span class="sym-sub">Tập rỗng (∅)</span></button>
+                    <button type="button" class="sym-btn" data-kw="khoảng (a;b)" onclick="insertSymbol('$(a; b)$')"><span class="sym-tex">$(a; b)$</span><span class="sym-sub">Khoảng mở</span></button>
+                    <button type="button" class="sym-btn" data-kw="đoạn [a;b]" onclick="insertSymbol('$[a; b]$')"><span class="sym-tex">$[a; b]$</span><span class="sym-sub">Đoạn đóng</span></button>
+                    <button type="button" class="sym-btn" data-kw="nửa khoảng [a;b)" onclick="insertSymbol('$[a; b)$')"><span class="sym-tex">$[a; b)$</span><span class="sym-sub">Nửa khoảng</span></button>
+                    <button type="button" class="sym-btn" data-kw="nửa khoảng (a;b]" onclick="insertSymbol('$(a; b]$')"><span class="sym-tex">$(a; b]$</span><span class="sym-sub">Nửa khoảng</span></button>
+                    <button type="button" class="sym-btn" data-kw="khoảng vô cực (-oo;+oo)" onclick="insertSymbol('$(-\\infty; +\\infty)$')"><span class="sym-tex">$(-\\infty;+\\infty)$</span><span class="sym-sub">Toàn trục số</span></button>
+                    <button type="button" class="sym-btn" data-kw="với mọi forall" onclick="insertSymbol('$\\forall$')"><span class="sym-tex">$\\forall$</span><span class="sym-sub">Với mọi (∀)</span></button>
+                    <button type="button" class="sym-btn" data-kw="tồn tại exists" onclick="insertSymbol('$\\exists$')"><span class="sym-tex">$\\exists$</span><span class="sym-sub">Tồn tại (∃)</span></button>
+                    <button type="button" class="sym-btn" data-kw="suy ra Rightarrow" onclick="insertSymbol('$\\Rightarrow$')"><span class="sym-tex">$\\Rightarrow$</span><span class="sym-sub">Suy ra (⇒)</span></button>
+                    <button type="button" class="sym-btn" data-kw="tương đương Leftrightarrow" onclick="insertSymbol('$\\Leftrightarrow$')"><span class="sym-tex">$\\Leftrightarrow$</span><span class="sym-sub">Tương đương (⇔)</span></button>
+                    <button type="button" class="sym-btn" data-kw="phủ định neg" onclick="insertSymbol('$\\neg$')"><span class="sym-tex">$\\neg$</span><span class="sym-sub">Phủ định (¬)</span></button>
+                    <button type="button" class="sym-btn" data-kw="và hội land" onclick="insertSymbol('$\\land$')"><span class="sym-tex">$\\land$</span><span class="sym-sub">Và / Hội (∧)</span></button>
+                    <button type="button" class="sym-btn" data-kw="hoặc tuyển lor" onclick="insertSymbol('$\\lor$')"><span class="sym-tex">$\\lor$</span><span class="sym-sub">Hoặc / Tuyển (∨)</span></button>
+                    <button type="button" class="sym-btn" data-kw="số tự nhiên N" onclick="insertSymbol('$\\mathbb{N}$')"><span class="sym-tex">$\\mathbb{N}$</span><span class="sym-sub">Tập số tự nhiên</span></button>
+                    <button type="button" class="sym-btn" data-kw="số nguyên Z" onclick="insertSymbol('$\\mathbb{Z}$')"><span class="sym-tex">$\\mathbb{Z}$</span><span class="sym-sub">Tập số nguyên</span></button>
+                    <button type="button" class="sym-btn" data-kw="số hữu tỉ Q số thực R" onclick="insertSymbol('$\\mathbb{Q}, \\mathbb{R}$')"><span class="sym-tex">$\\mathbb{Q}, \\mathbb{R}$</span><span class="sym-sub">Hữu tỉ &amp; Thực</span></button>
+                </div>
+
+                <!-- TAB 5: Hình học & Vectơ -->
+                <div id="tab-geo" class="mt-group">
+                    <button type="button" class="sym-btn" data-kw="vectơ AB overrightarrow" onclick="insertSymbol('$\\overrightarrow{AB}$')"><span class="sym-tex">$\\overrightarrow{AB}$</span><span class="sym-sub">Vectơ AB</span></button>
+                    <button type="button" class="sym-btn" data-kw="vectơ u vec" onclick="insertSymbol('$\\vec{u}$')"><span class="sym-tex">$\\vec{u}$</span><span class="sym-sub">Vectơ u</span></button>
+                    <button type="button" class="sym-btn" data-kw="vectơ v" onclick="insertSymbol('$\\vec{v}$')"><span class="sym-tex">$\\vec{v}$</span><span class="sym-sub">Vectơ v</span></button>
+                    <button type="button" class="sym-btn" data-kw="vectơ pháp tuyến n" onclick="insertSymbol('$\\vec{n}$')"><span class="sym-tex">$\\vec{n}$</span><span class="sym-sub">Pháp tuyến n</span></button>
+                    <button type="button" class="sym-btn" data-kw="vectơ không 0" onclick="insertSymbol('$\\vec{0}$')"><span class="sym-tex">$\\vec{0}$</span><span class="sym-sub">Vectơ không</span></button>
+                    <button type="button" class="sym-btn" data-kw="độ dài vectơ" onclick="insertSymbol('$|\\overrightarrow{AB}|$')"><span class="sym-tex">$|\\overrightarrow{AB}|$</span><span class="sym-sub">Độ dài vectơ</span></button>
+                    <button type="button" class="sym-btn" data-kw="tích vô hướng cdot" onclick="insertSymbol('$\\vec{u} \\cdot \\vec{v}$')"><span class="sym-tex">$\\vec{u}\\cdot\\vec{v}$</span><span class="sym-sub">Tích vô hướng</span></button>
+                    <button type="button" class="sym-btn" data-kw="tích có hướng wedge" onclick="insertSymbol('$[\\vec{u}, \\vec{v}]$')"><span class="sym-tex">$[\\vec{u},\\vec{v}]$</span><span class="sym-sub">Tích có hướng</span></button>
+                    <button type="button" class="sym-btn" data-kw="góc giữa hai vectơ" onclick="insertSymbol('$(\\vec{u}, \\vec{v})$')"><span class="sym-tex">$(\\vec{u},\\vec{v})$</span><span class="sym-sub">Góc 2 vectơ</span></button>
+                    <button type="button" class="sym-btn" data-kw="góc ABC widehat" onclick="insertSymbol('$\\widehat{ABC}$')"><span class="sym-tex">$\\widehat{ABC}$</span><span class="sym-sub">Góc ABC</span></button>
+                    <button type="button" class="sym-btn" data-kw="ký hiệu góc angle" onclick="insertSymbol('$\\angle ABC$')"><span class="sym-tex">$\\angle ABC$</span><span class="sym-sub">Ký hiệu góc (∠)</span></button>
+                    <button type="button" class="sym-btn" data-kw="cung tròn overparen" onclick="insertSymbol('$\\overset{\\frown}{AB}$')"><span class="sym-tex">$\\overset{\\frown}{AB}$</span><span class="sym-sub">Cung tròn AB</span></button>
+                    <button type="button" class="sym-btn" data-kw="đoạn thẳng gạch ngang overline" onclick="insertSymbol('$\\overline{AB}$')"><span class="sym-tex">$\\overline{AB}$</span><span class="sym-sub">Đoạn thẳng</span></button>
+                    <button type="button" class="sym-btn" data-kw="tam giác triangle" onclick="insertSymbol('$\\triangle ABC$')"><span class="sym-tex">$\\triangle ABC$</span><span class="sym-sub">Tam giác (△)</span></button>
+                    <button type="button" class="sym-btn" data-kw="vuông góc perp" onclick="insertSymbol('$\\perp$')"><span class="sym-tex">$\\perp$</span><span class="sym-sub">Vuông góc (⊥)</span></button>
+                    <button type="button" class="sym-btn" data-kw="song song parallel" onclick="insertSymbol('$\\parallel$')"><span class="sym-tex">$\\parallel$</span><span class="sym-sub">Song song (∥)</span></button>
+                    <button type="button" class="sym-btn" data-kw="bằng nhau hình học cong" onclick="insertSymbol('$\\cong$')"><span class="sym-tex">$\\cong$</span><span class="sym-sub">Bằng nhau (≅)</span></button>
+                    <button type="button" class="sym-btn" data-kw="đồng dạng sim" onclick="insertSymbol('$\\sim$')"><span class="sym-tex">$\\sim$</span><span class="sym-sub">Đồng dạng (~)</span></button>
+                    <button type="button" class="sym-btn" data-kw="độ circ" onclick="insertSymbol('$90^{\\circ}$')"><span class="sym-tex">$90^{\\circ}$</span><span class="sym-sub">Góc vuông 90°</span></button>
+                    <button type="button" class="sym-btn" data-kw="số pi" onclick="insertSymbol('$\\pi$')"><span class="sym-tex">$\\pi$</span><span class="sym-sub">Số Pi (π)</span></button>
+                    <button type="button" class="sym-btn" data-kw="tọa độ 2D Oxy" onclick="insertSymbol('$M(x; y)$')"><span class="sym-tex">$M(x;y)$</span><span class="sym-sub">Tọa độ Oxy</span></button>
+                    <button type="button" class="sym-btn" data-kw="tọa độ 3D Oxyz" onclick="insertSymbol('$M(x; y; z)$')"><span class="sym-tex">$M(x;y;z)$</span><span class="sym-sub">Tọa độ Oxyz</span></button>
+                    <button type="button" class="sym-btn" data-kw="khoảng cách d(M,d)" onclick="insertSymbol('$d(M, \\Delta)$')"><span class="sym-tex">$d(M,\\Delta)$</span><span class="sym-sub">Khoảng cách</span></button>
+                    <button type="button" class="sym-btn" data-kw="mặt phẳng (P)" onclick="insertSymbol('$(P)$')"><span class="sym-tex">$(P)$</span><span class="sym-sub">Mặt phẳng (P)</span></button>
+                </div>
+
+                <!-- TAB 6: Lượng giác -->
+                <div id="tab-trig" class="mt-group">
+                    <button type="button" class="sym-btn" data-kw="sin" onclick="insertSymbol('$\\sin x$')"><span class="sym-tex">$\\sin x$</span><span class="sym-sub">Hàm sin</span></button>
+                    <button type="button" class="sym-btn" data-kw="cos" onclick="insertSymbol('$\\cos x$')"><span class="sym-tex">$\\cos x$</span><span class="sym-sub">Hàm cos</span></button>
+                    <button type="button" class="sym-btn" data-kw="tan" onclick="insertSymbol('$\\tan x$')"><span class="sym-tex">$\\tan x$</span><span class="sym-sub">Hàm tan</span></button>
+                    <button type="button" class="sym-btn" data-kw="cot" onclick="insertSymbol('$\\cot x$')"><span class="sym-tex">$\\cot x$</span><span class="sym-sub">Hàm cot</span></button>
+                    <button type="button" class="sym-btn" data-kw="sin bình phương" onclick="insertSymbol('$\\sin^{2} x$')"><span class="sym-tex">$\\sin^{2} x$</span><span class="sym-sub">Sin bình phương</span></button>
+                    <button type="button" class="sym-btn" data-kw="cos bình phương" onclick="insertSymbol('$\\cos^{2} x$')"><span class="sym-tex">$\\cos^{2} x$</span><span class="sym-sub">Cos bình phương</span></button>
+                    <button type="button" class="sym-btn" data-kw="arcsin" onclick="insertSymbol('$\\arcsin a$')"><span class="sym-tex">$\\arcsin a$</span><span class="sym-sub">Cung sin ngược</span></button>
+                    <button type="button" class="sym-btn" data-kw="arccos" onclick="insertSymbol('$\\arccos a$')"><span class="sym-tex">$\\arccos a$</span><span class="sym-sub">Cung cos ngược</span></button>
+                    <button type="button" class="sym-btn" data-kw="arctan" onclick="insertSymbol('$\\arctan a$')"><span class="sym-tex">$\\arctan a$</span><span class="sym-sub">Cung tan ngược</span></button>
+                    <button type="button" class="sym-btn" data-kw="pi trên 2" onclick="insertSymbol('$\\frac{\\pi}{2}$')"><span class="sym-tex">$\\frac{\\pi}{2}$</span><span class="sym-sub">Góc 90° (π/2)</span></button>
+                    <button type="button" class="sym-btn" data-kw="pi trên 3" onclick="insertSymbol('$\\frac{\\pi}{3}$')"><span class="sym-tex">$\\frac{\\pi}{3}$</span><span class="sym-sub">Góc 60° (π/3)</span></button>
+                    <button type="button" class="sym-btn" data-kw="pi trên 4" onclick="insertSymbol('$\\frac{\\pi}{4}$')"><span class="sym-tex">$\\frac{\\pi}{4}$</span><span class="sym-sub">Góc 45° (π/4)</span></button>
+                    <button type="button" class="sym-btn" data-kw="pi trên 6" onclick="insertSymbol('$\\frac{\\pi}{6}$')"><span class="sym-tex">$\\frac{\\pi}{6}$</span><span class="sym-sub">Góc 30° (π/6)</span></button>
+                    <button type="button" class="sym-btn" data-kw="chu kỳ k pi" onclick="insertSymbol('$k\\pi, k \\in \\mathbb{Z}$')"><span class="sym-tex">$k\\pi$</span><span class="sym-sub">Chu kỳ kπ</span></button>
+                    <button type="button" class="sym-btn" data-kw="chu kỳ k 2 pi" onclick="insertSymbol('$k2\\pi, k \\in \\mathbb{Z}$')"><span class="sym-tex">$k2\\pi$</span><span class="sym-sub">Chu kỳ k2π</span></button>
+                    <button type="button" class="sym-btn" data-kw="nghiệm sin" onclick="insertSymbol('$\\left[\\begin{array}{l} x = \\alpha + k2\\pi \\\\ x = \\pi - \\alpha + k2\\pi \\end{array}\\right.$')"><span class="sym-tex">$\\left[\\begin{smallmatrix}x=\\alpha+k2\\pi\\\\x=\\pi-\\alpha+k2\\pi\\end{smallmatrix}\\right.$</span><span class="sym-sub">Họ nghiệm sin</span></button>
+                </div>
+
+                <!-- TAB 7: Giới hạn & Đạo hàm -->
+                <div id="tab-calc" class="mt-group">
+                    <button type="button" class="sym-btn" data-kw="giới hạn hàm số lim" onclick="insertSymbol('$\\lim_{x \\to x_{0}} f(x)$')"><span class="sym-tex">$\\lim_{x\\to x_0} f(x)$</span><span class="sym-sub">Giới hạn tại x₀</span></button>
+                    <button type="button" class="sym-btn" data-kw="giới hạn dãy số lim n" onclick="insertSymbol('$\\lim_{n \\to +\\infty} u_{n}$')"><span class="sym-tex">$\\lim u_n$</span><span class="sym-sub">Giới hạn dãy số</span></button>
+                    <button type="button" class="sym-btn" data-kw="giới hạn vô cực" onclick="insertSymbol('$\\lim_{x \\to +\\infty} f(x)$')"><span class="sym-tex">$\\lim_{x\\to+\\infty}$</span><span class="sym-sub">Giới hạn tại +∞</span></button>
+                    <button type="button" class="sym-btn" data-kw="giới hạn âm vô cực" onclick="insertSymbol('$\\lim_{x \\to -\\infty} f(x)$')"><span class="sym-tex">$\\lim_{x\\to-\\infty}$</span><span class="sym-sub">Giới hạn tại -∞</span></button>
+                    <button type="button" class="sym-btn" data-kw="giới hạn phải x0+" onclick="insertSymbol('$\\lim_{x \\to x_{0}^{+}} f(x)$')"><span class="sym-tex">$\\lim_{x\\to x_0^+}$</span><span class="sym-sub">Giới hạn phải</span></button>
+                    <button type="button" class="sym-btn" data-kw="giới hạn trái x0-" onclick="insertSymbol('$\\lim_{x \\to x_{0}^{-}} f(x)$')"><span class="sym-tex">$\\lim_{x\\to x_0^-}$</span><span class="sym-sub">Giới hạn trái</span></button>
+                    <button type="button" class="sym-btn" data-kw="đạo hàm cấp 1 f'" onclick="insertSymbol('$f\'(x)$')"><span class="sym-tex">$f\'(x)$</span><span class="sym-sub">Đạo hàm cấp 1</span></button>
+                    <button type="button" class="sym-btn" data-kw="đạo hàm cấp 2 f''" onclick="insertSymbol('$f\'\'(x)$')"><span class="sym-tex">$f\'\'(x)$</span><span class="sym-sub">Đạo hàm cấp 2</span></button>
+                    <button type="button" class="sym-btn" data-kw="đạo hàm cấp n f^(n)" onclick="insertSymbol('$f^{(n)}(x)$')"><span class="sym-tex">$f^{(n)}(x)$</span><span class="sym-sub">Đạo hàm cấp n</span></button>
+                    <button type="button" class="sym-btn" data-kw="đạo hàm y'" onclick="insertSymbol('$y\'$')"><span class="sym-tex">$y\'$</span><span class="sym-sub">Đạo hàm y'</span></button>
+                    <button type="button" class="sym-btn" data-kw="vi phân dy/dx" onclick="insertSymbol('$\\frac{dy}{dx}$')"><span class="sym-tex">$\\frac{dy}{dx}$</span><span class="sym-sub">Tỉ số vi phân</span></button>
+                    <button type="button" class="sym-btn" data-kw="đạo hàm riêng partial" onclick="insertSymbol('$\\frac{\\partial f}{\\partial x}$')"><span class="sym-tex">$\\frac{\\partial f}{\\partial x}$</span><span class="sym-sub">Đạo hàm riêng</span></button>
+                    <button type="button" class="sym-btn" data-kw="số gia delta x" onclick="insertSymbol('$\\Delta x$')"><span class="sym-tex">$\\Delta x$</span><span class="sym-sub">Số gia Δx</span></button>
+                    <button type="button" class="sym-btn" data-kw="vi phân dx" onclick="insertSymbol('$dx$')"><span class="sym-tex">$dx$</span><span class="sym-sub">Vi phân dx</span></button>
+                </div>
+
+                <!-- TAB 8: Tích phân & Tổng -->
+                <div id="tab-int" class="mt-group">
+                    <button type="button" class="sym-btn" data-kw="nguyên hàm bất định int" onclick="insertSymbol('$\\int f(x)\\,dx$')"><span class="sym-tex">$\\int f(x)dx$</span><span class="sym-sub">Nguyên hàm (∫)</span></button>
+                    <button type="button" class="sym-btn" data-kw="tích phân xác định a b" onclick="insertSymbol('$\\int_{a}^{b} f(x)\\,dx$')"><span class="sym-tex">$\\int_{a}^{b} f(x)dx$</span><span class="sym-sub">Tích phân xác định</span></button>
+                    <button type="button" class="sym-btn" data-kw="cận nguyên hàm F(x)|a^b" onclick="insertSymbol('$\\left. F(x) \\right|_{a}^{b}$')"><span class="sym-tex">$\\left.F(x)\\right|_a^b$</span><span class="sym-sub">Thế cận [a; b]</span></button>
+                    <button type="button" class="sym-btn" data-kw="tích phân từng phần" onclick="insertSymbol('$\\int_{a}^{b} u\\,dv = \\left.uv\\right|_{a}^{b} - \\int_{a}^{b} v\\,du$')"><span class="sym-tex">$\\int u\\,dv$</span><span class="sym-sub">TP từng phần</span></button>
+                    <button type="button" class="sym-btn" data-kw="tích phân kép iint" onclick="insertSymbol('$\\iint_{D} f(x,y)\\,dx\\,dy$')"><span class="sym-tex">$\\iint_D$</span><span class="sym-sub">Tích phân kép</span></button>
+                    <button type="button" class="sym-btn" data-kw="tích phân bội ba iiint" onclick="insertSymbol('$\\iiint_{\\Omega} f(x,y,z)\\,dV$')"><span class="sym-tex">$\\iiint_\\Omega$</span><span class="sym-sub">Tích phân bội 3</span></button>
+                    <button type="button" class="sym-btn" data-kw="tích phân đường cong oint" onclick="insertSymbol('$\\oint_{C} f(x,y)\\,ds$')"><span class="sym-tex">$\\oint_C$</span><span class="sym-sub">Tích phân đường</span></button>
+                    <button type="button" class="sym-btn" data-kw="tổng sigma sum" onclick="insertSymbol('$\\sum_{i=1}^{n} a_{i}$')"><span class="sym-tex">$\\sum_{i=1}^{n} a_i$</span><span class="sym-sub">Tổng Sigma (∑)</span></button>
+                    <button type="button" class="sym-btn" data-kw="tích pi prod" onclick="insertSymbol('$\\prod_{i=1}^{n} a_{i}$')"><span class="sym-tex">$\\prod_{i=1}^{n} a_i$</span><span class="sym-sub">Tích Pi (∏)</span></button>
+                    <button type="button" class="sym-btn" data-kw="diện tích hình phẳng" onclick="insertSymbol('$S = \\int_{a}^{b} |f(x) - g(x)|\\,dx$')"><span class="sym-tex">$S=\\int_a^b|f-g|$</span><span class="sym-sub">DT hình phẳng</span></button>
+                    <button type="button" class="sym-btn" data-kw="thể tích tròn xoay" onclick="insertSymbol('$V = \\pi \\int_{a}^{b} [f(x)]^{2}\\,dx$')"><span class="sym-tex">$V=\\pi\\int_a^b f^2$</span><span class="sym-sub">TT tròn xoay</span></button>
+                </div>
+
+                <!-- TAB 9: Tổ hợp, Xác suất & Thống kê -->
+                <div id="tab-comb" class="mt-group">
+                    <button type="button" class="sym-btn" data-kw="tổ hợp C_n^k" onclick="insertSymbol('$C_{n}^{k}$')"><span class="sym-tex">$C_{n}^{k}$</span><span class="sym-sub">Tổ hợp chập k</span></button>
+                    <button type="button" class="sym-btn" data-kw="hệ số nhị thức binom" onclick="insertSymbol('$\\binom{n}{k}$')"><span class="sym-tex">$\\binom{n}{k}$</span><span class="sym-sub">Hệ số nhị thức</span></button>
+                    <button type="button" class="sym-btn" data-kw="chỉnh hợp A_n^k" onclick="insertSymbol('$A_{n}^{k}$')"><span class="sym-tex">$A_{n}^{k}$</span><span class="sym-sub">Chỉnh hợp chập k</span></button>
+                    <button type="button" class="sym-btn" data-kw="hoán vị P_n" onclick="insertSymbol('$P_{n} = n!$')"><span class="sym-tex">$P_{n}=n!$</span><span class="sym-sub">Hoán vị Pₙ</span></button>
+                    <button type="button" class="sym-btn" data-kw="giai thừa" onclick="insertSymbol('$n!$')"><span class="sym-tex">$n!$</span><span class="sym-sub">Giai thừa</span></button>
+                    <button type="button" class="sym-btn" data-kw="không gian mẫu Omega" onclick="insertSymbol('$n(\\Omega)$')"><span class="sym-tex">$n(\\Omega)$</span><span class="sym-sub">Không gian mẫu</span></button>
+                    <button type="button" class="sym-btn" data-kw="xác suất biến cố P(A)" onclick="insertSymbol('$P(A) = \\frac{n(A)}{n(\\Omega)}$')"><span class="sym-tex">$P(A)$</span><span class="sym-sub">Xác suất biến cố</span></button>
+                    <button type="button" class="sym-btn" data-kw="biến cố đối overline A" onclick="insertSymbol('$P(\\overline{A}) = 1 - P(A)$')"><span class="sym-tex">$P(\\overline{A})$</span><span class="sym-sub">Biến cố đối</span></button>
+                    <button type="button" class="sym-btn" data-kw="xác suất có điều kiện P(A|B)" onclick="insertSymbol('$P(A|B) = \\frac{P(A \\cap B)}{P(B)}$')"><span class="sym-tex">$P(A|B)$</span><span class="sym-sub">XS có điều kiện</span></button>
+                    <button type="button" class="sym-btn" data-kw="số trung bình overline x" onclick="insertSymbol('$\\overline{x}$')"><span class="sym-tex">$\\overline{x}$</span><span class="sym-sub">Số trung bình</span></button>
+                    <button type="button" class="sym-btn" data-kw="phương sai s^2" onclick="insertSymbol('$s^{2}$')"><span class="sym-tex">$s^{2}$</span><span class="sym-sub">Phương sai</span></button>
+                    <button type="button" class="sym-btn" data-kw="độ lệch chuẩn sigma" onclick="insertSymbol('$\\sigma$')"><span class="sym-tex">$\\sigma$</span><span class="sym-sub">Độ lệch chuẩn</span></button>
+                </div>
+
+                <!-- TAB 10: Hệ PT, Dấu ngoặc & Ma trận -->
+                <div id="tab-sys" class="mt-group">
+                    <button type="button" class="sym-btn" data-kw="hệ phương trình 2 ẩn cases" onclick="insertSymbol('$\\begin{cases} ax + by = c \\\\ a\'x + b\'y = c\' \\end{cases}$')"><span class="sym-tex">$\\begin{cases}ax+by=c\\\\a\'x+b\'y=c\'\\end{cases}$</span><span class="sym-sub">Hệ PT 2 ẩn</span></button>
+                    <button type="button" class="sym-btn" data-kw="hệ phương trình 3 ẩn" onclick="insertSymbol('$\\begin{cases} x + y + z = 1 \\\\ 2x - y + z = 2 \\\\ x + 2y - z = 3 \\end{cases}$')"><span class="sym-tex">$\\begin{cases}x+y+z=1\\\\\\dots\\end{cases}$</span><span class="sym-sub">Hệ PT 3 ẩn</span></button>
+                    <button type="button" class="sym-btn" data-kw="hàm nhiều công thức piecewise" onclick="insertSymbol('$f(x) = \\begin{cases} x^{2} & \\text{khi } x \\ge 0 \\\\ -x & \\text{khi } x < 0 \\end{cases}$')"><span class="sym-tex">$f(x)=\\begin{cases}x^2\\\\-x\\end{cases}$</span><span class="sym-sub">Hàm từng khúc</span></button>
+                    <button type="button" class="sym-btn" data-kw="ngoặc vuông tuyển hoặc" onclick="insertSymbol('$\\left[\\begin{array}{l} x = a \\\\ x = b \\end{array}\\right.$')"><span class="sym-tex">$\\left[\\begin{smallmatrix}x=a\\\\x=b\\end{smallmatrix}\\right.$</span><span class="sym-sub">Ngoặc vuông "hoặc"</span></button>
+                    <button type="button" class="sym-btn" data-kw="ngoặc đơn co giãn" onclick="insertSymbol('$\\left( \\frac{a}{b} \\right)$')"><span class="sym-tex">$\\left(\\frac{a}{b}\\right)$</span><span class="sym-sub">Ngoặc đơn lớn</span></button>
+                    <button type="button" class="sym-btn" data-kw="ngoặc vuông co giãn" onclick="insertSymbol('$\\left[ \\frac{a}{b} \\right]$')"><span class="sym-tex">$\\left[\\frac{a}{b}\\right]$</span><span class="sym-sub">Ngoặc vuông lớn</span></button>
+                    <button type="button" class="sym-btn" data-kw="ngoặc nhọn tập hợp" onclick="insertSymbol('$\\left\\{ x \\in \\mathbb{R} \\mid x > 0 \\right\\}$')"><span class="sym-tex">$\\{x\\mid x>0\\}$</span><span class="sym-sub">Ngoặc nhọn tập</span></button>
+                    <button type="button" class="sym-btn" data-kw="ma trận 2x2 pmatrix" onclick="insertSymbol('$\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}$')"><span class="sym-tex">$\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}$</span><span class="sym-sub">Ma trận 2×2</span></button>
+                    <button type="button" class="sym-btn" data-kw="định thức vmatrix" onclick="insertSymbol('$\\begin{vmatrix} a & b \\\\ c & d \\end{vmatrix}$')"><span class="sym-tex">$\\begin{vmatrix}a&b\\\\c&d\\end{vmatrix}$</span><span class="sym-sub">Định thức</span></button>
+                    <button type="button" class="sym-btn" data-kw="gạch ngang trên overbrace" onclick="insertSymbol('$\\overbrace{a + a + \\dots + a}^{n \\text{ số hạng}}$')"><span class="sym-tex">$\\overbrace{a+\\dots+a}^n$</span><span class="sym-sub">Ngoặc nhọn trên</span></button>
+                    <button type="button" class="sym-btn" data-kw="gạch ngang dưới underbrace" onclick="insertSymbol('$\\underbrace{x \\cdot x \\cdots x}_{n \\text{ thừa số}}$')"><span class="sym-tex">$\\underbrace{x\\cdots x}_n$</span><span class="sym-sub">Ngoặc nhọn dưới</span></button>
+                </div>
+
+                <!-- TAB 11: Hy Lạp & Ký hiệu đặc biệt -->
+                <div id="tab-greek" class="mt-group">
+                    <button type="button" class="sym-btn" data-kw="alpha anpha" onclick="insertSymbol('$\\alpha$')"><span class="sym-tex">$\\alpha$</span><span class="sym-sub">Anpha (α)</span></button>
+                    <button type="button" class="sym-btn" data-kw="beta bêta" onclick="insertSymbol('$\\beta$')"><span class="sym-tex">$\\beta$</span><span class="sym-sub">Bêta (β)</span></button>
+                    <button type="button" class="sym-btn" data-kw="gamma gama" onclick="insertSymbol('$\\gamma$')"><span class="sym-tex">$\\gamma$</span><span class="sym-sub">Gama (γ)</span></button>
+                    <button type="button" class="sym-btn" data-kw="delta nhỏ đenta" onclick="insertSymbol('$\\delta$')"><span class="sym-tex">$\\delta$</span><span class="sym-sub">Đenta nhỏ (δ)</span></button>
+                    <button type="button" class="sym-btn" data-kw="epsilon épxilon" onclick="insertSymbol('$\\varepsilon$')"><span class="sym-tex">$\\varepsilon$</span><span class="sym-sub">Épxilon (ε)</span></button>
+                    <button type="button" class="sym-btn" data-kw="theta thêta" onclick="insertSymbol('$\\theta$')"><span class="sym-tex">$\\theta$</span><span class="sym-sub">Thêta (θ)</span></button>
+                    <button type="button" class="sym-btn" data-kw="lambda lamđa" onclick="insertSymbol('$\\lambda$')"><span class="sym-tex">$\\lambda$</span><span class="sym-sub">Lamđa (λ)</span></button>
+                    <button type="button" class="sym-btn" data-kw="mu muy" onclick="insertSymbol('$\\mu$')"><span class="sym-tex">$\\mu$</span><span class="sym-sub">Muy (μ)</span></button>
+                    <button type="button" class="sym-btn" data-kw="rho rô" onclick="insertSymbol('$\\rho$')"><span class="sym-tex">$\\rho$</span><span class="sym-sub">Rô (ρ)</span></button>
+                    <button type="button" class="sym-btn" data-kw="phi varphi" onclick="insertSymbol('$\\varphi$')"><span class="sym-tex">$\\varphi$</span><span class="sym-sub">Phi (φ)</span></button>
+                    <button type="button" class="sym-btn" data-kw="psi pxi" onclick="insertSymbol('$\\psi$')"><span class="sym-tex">$\\psi$</span><span class="sym-sub">Pxi (ψ)</span></button>
+                    <button type="button" class="sym-btn" data-kw="omega nhỏ ômêga" onclick="insertSymbol('$\\omega$')"><span class="sym-tex">$\\omega$</span><span class="sym-sub">Ômêga (ω)</span></button>
+                    <button type="button" class="sym-btn" data-kw="Gamma lớn" onclick="insertSymbol('$\\Gamma$')"><span class="sym-tex">$\\Gamma$</span><span class="sym-sub">Gama lớn (Γ)</span></button>
+                    <button type="button" class="sym-btn" data-kw="Delta lớn" onclick="insertSymbol('$\\Delta$')"><span class="sym-tex">$\\Delta$</span><span class="sym-sub">Đenta lớn (Δ)</span></button>
+                    <button type="button" class="sym-btn" data-kw="Sigma lớn" onclick="insertSymbol('$\\Sigma$')"><span class="sym-tex">$\\Sigma$</span><span class="sym-sub">Xích-ma (Σ)</span></button>
+                    <button type="button" class="sym-btn" data-kw="Omega lớn" onclick="insertSymbol('$\\Omega$')"><span class="sym-tex">$\\Omega$</span><span class="sym-sub">Ômêga lớn (Ω)</span></button>
+                    <button type="button" class="sym-btn" data-kw="ba chấm ngang cdots" onclick="insertSymbol('$\\cdots$')"><span class="sym-tex">$\\cdots$</span><span class="sym-sub">Ba chấm giữa</span></button>
+                    <button type="button" class="sym-btn" data-kw="ba chấm dưới ldots" onclick="insertSymbol('$\\ldots$')"><span class="sym-tex">$\\ldots$</span><span class="sym-sub">Ba chấm dưới</span></button>
+                    <button type="button" class="sym-btn" data-kw="ba chấm dọc vdots" onclick="insertSymbol('$\\vdots$')"><span class="sym-tex">$\\vdots$</span><span class="sym-sub">Ba chấm dọc</span></button>
+                    <button type="button" class="sym-btn" data-kw="ba chấm chéo ddots" onclick="insertSymbol('$\\ddots$')"><span class="sym-tex">$\\ddots$</span><span class="sym-sub">Ba chấm chéo</span></button>
+                </div>
+
+                <div class="mt-preview-box">
+                    <div class="mt-preview-label">Xem trước công thức đang nhập:</div>
+                    <div id="mtLivePreview">Chưa có nội dung công thức.</div>
+                </div>
+            </div>
+
+            <div class="action-grid">
+                <button type="button" id="btnError" class="btn btn-red" onclick="runTutor('error')">Kiểm tra &amp; sửa lỗi</button>
+                <button type="button" id="btnBasic" class="btn btn-blue" onclick="runTutor('basic')">Hướng dẫn nền tảng</button>
+                <button type="button" id="btnPractice" class="btn btn-indigo" onclick="runTutor('practice')">Tạo bài tập luyện</button>
+            </div>
+
+            <div class="row-inline">
+                <button type="button" id="btnStop" class="btn btn-ghost" onclick="stopRequest()" disabled>Dừng AI</button>
+                <button type="button" class="btn btn-ghost" onclick="clearInputs()">Xóa đề &amp; bài làm</button>
+            </div>
+        </div>
+
+        <!-- CỘT PHẢI: Kết quả lời giải của Gia sư AI (Tự động render cả đồ thị, BBT, thống kê, hình học nếu AI sinh ra) -->
+        <div id="outputWrap" class="output-wrap empty-state" aria-live="polite">
+            <div class="output-toolbar">
+                <span id="outputTitle" class="output-title">Kết quả lời giải từ Gia sư AI</span>
+                <div class="row-inline" style="margin-top:0;">
+                    <button type="button" id="btnCopy" class="btn btn-ghost" onclick="copyAnswer()">Sao chép lời giải</button>
+                </div>
+            </div>
+            <div id="outputBody" class="output-body">
+                <p style="color:var(--muted); margin:0;">Nhập đề bài hoặc bài làm ở khung nhập liệu rồi bấm <strong>Kiểm tra &amp; sửa lỗi</strong>, <strong>Hướng dẫn nền tảng</strong> hoặc <strong>Tạo bài tập luyện</strong>. Lời giải công thức Toán và hình vẽ minh họa sẽ hiển thị trực tiếp tại đây.</p>
+            </div>
+            <div id="outputMeta" class="output-meta"></div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- XƯỞNG VẼ TOÁN HỌC TRỰC QUAN TRỰC TIẾP (5 CÔNG CỤ CHUYÊN SÂU CHO GV & HS) -->
+    <!-- ========================================================================= -->
+    <section id="secVisualStudio" class="visual-studio-panel" aria-label="Xưởng vẽ Toán học trực quan trực tiếp">
+        <div class="vs-header">
+            <div class="vs-title">
+                <span>&#128208; XƯỞNG VẼ TOÁN HỌC TRỰC QUAN TRỰC TIẾP (CT 2018)</span>
+            </div>
+            <div class="row-inline" style="margin-top:0;">
+                <button type="button" class="btn btn-teal" style="padding:6px 11px; font-size:13px;" onclick="downloadVisualPNG()">&#11015; Tải ảnh PNG</button>
+                <button type="button" class="btn btn-blue" style="padding:6px 11px; font-size:13px;" onclick="insertVisualToAnswer()">&#10133; Chèn vào khung lời giải</button>
+            </div>
+        </div>
+
+        <div class="vs-tabs" role="tablist">
+            <button type="button" class="vs-tab active" onclick="switchVisualTab(event, 'vs-graph')">1. Đồ thị hàm số $y = f(x)$</button>
+            <button type="button" class="vs-tab" onclick="switchVisualTab(event, 'vs-bbt')">2. Bảng biến thiên &amp; Xét dấu</button>
+            <button type="button" class="vs-tab" onclick="switchVisualTab(event, 'vs-stats')">3. Bảng biểu &amp; Biểu đồ thống kê</button>
+            <button type="button" class="vs-tab" onclick="switchVisualTab(event, 'vs-geo2d')">4. Hình học phẳng (Oxy &amp; Euclide)</button>
+            <button type="button" class="vs-tab" onclick="switchVisualTab(event, 'vs-geo3d')">5. Hình học không gian 3D (Xoay trực tiếp)</button>
+        </div>
+
+        <div class="vs-workspace">
+            <!-- BẢNG ĐIỀU KHIỂN BÊN TRÁI -->
+            <div class="vs-controls">
+                <!-- PANE 1: ĐỒ THỊ HÀM SỐ -->
+                <div id="vs-graph" class="vs-pane active">
+                    <label for="gFunc1">Hàm số chính $y = f(x)$ (màu xanh)</label>
+                    <input type="text" id="gFunc1" value="x^3 - 3*x + 1" oninput="renderActiveVisual()" placeholder="Ví dụ: x^3 - 3*x + 1, (2*x-1)/(x-1), sin(x)">
+                    <label for="gFunc2">Hàm số phụ $y = g(x)$ (màu đỏ, tùy chọn)</label>
+                    <input type="text" id="gFunc2" value="x + 1" oninput="renderActiveVisual()" placeholder="Ví dụ: x + 1, 2*x - 3">
+                    <div class="grid-2-even">
+                        <div>
+                            <label for="gXMin">Miền $x$: từ</label>
+                            <input type="number" id="gXMin" value="-5" step="1" onchange="renderActiveVisual()">
+                        </div>
+                        <div>
+                            <label for="gXMax">đến $x$ tối đa</label>
+                            <input type="number" id="gXMax" value="5" step="1" onchange="renderActiveVisual()">
+                        </div>
+                    </div>
+                    <div class="grid-2-even">
+                        <div>
+                            <label for="gYMin">Miền $y$: từ</label>
+                            <input type="number" id="gYMin" value="-5" step="1" onchange="renderActiveVisual()">
+                        </div>
+                        <div>
+                            <label for="gYMax">đến $y$ tối đa</label>
+                            <input type="number" id="gYMax" value="5" step="1" onchange="renderActiveVisual()">
+                        </div>
+                    </div>
+                    <label for="gAsymptotes">Đường tiệm cận (cách nhau dấu phẩy, vd: x=1, y=2)</label>
+                    <input type="text" id="gAsymptotes" value="" oninput="renderActiveVisual()" placeholder="Ví dụ: x=1, y=2 hoặc y=x-1">
+                    <div class="vs-hint"><strong>Mẫu nhanh:</strong></div>
+                    <div class="vs-preset-row">
+                        <button type="button" class="vs-chip" onclick="setGraphPreset('x^3 - 3*x + 1', 'x + 1', -4, 4, -4, 6, '')">Bậc 3 &amp; Cát tuyến</button>
+                        <button type="button" class="vs-chip" onclick="setGraphPreset('(2*x - 1)/(x - 1)', '', -5, 7, -5, 7, 'x=1, y=2')">Phân thức 1/1</button>
+                        <button type="button" class="vs-chip" onclick="setGraphPreset('(x^2 - x + 1)/(x - 1)', '', -5, 7, -6, 8, 'x=1, y=x')">Hữu tỉ bậc 2/1</button>
+                        <button type="button" class="vs-chip" onclick="setGraphPreset('sin(x)', 'cos(x)', -6.5, 6.5, -2.5, 2.5, '')">Lượng giác</button>
+                        <button type="button" class="vs-chip" onclick="setGraphPreset('2^x', 'log(x)/log(2)', -4, 6, -4, 6, '')">Mũ &amp; Lôgarit</button>
+                    </div>
+                </div>
+
+                <!-- PANE 2: BẢNG BIẾN THIÊN -->
+                <div id="vs-bbt" class="vs-pane">
+                    <label for="bbtHeader">Hàng $x$ (cách nhau dấu <code>|</code>, dùng <code>-oo</code>, <code>+oo</code>)</label>
+                    <input type="text" id="bbtHeader" value="-oo | -1 | 1 | +oo" oninput="renderActiveVisual()">
+                    <label for="bbtDerivLabel">Tên hàng đạo hàm / xét dấu</label>
+                    <input type="text" id="bbtDerivLabel" value="y'" oninput="renderActiveVisual()">
+                    <label for="bbtSigns">Dấu &amp; điểm đặc biệt của $y'$ (dùng <code>+</code>, <code>-</code>, <code>0</code>, <code>||</code>)</label>
+                    <input type="text" id="bbtSigns" value="+ | 0 | - | 0 | +" oninput="renderActiveVisual()">
+                    <label for="bbtFuncLabel">Tên hàng hàm số</label>
+                    <input type="text" id="bbtFuncLabel" value="y" oninput="renderActiveVisual()">
+                    <label for="bbtValues">Các mốc giá trị của $y$ tại các điểm (dùng <code>||</code> nếu không xác định)</label>
+                    <input type="text" id="bbtValues" value="-oo | 3 | -1 | +oo" oninput="renderActiveVisual()">
+                    <label for="bbtTrends">Chiều biến thiên từng khoảng (<code>up</code> = tăng ↗, <code>down</code> = giảm ↘)</label>
+                    <input type="text" id="bbtTrends" value="up | down | up" oninput="renderActiveVisual()">
+                    <div class="vs-hint"><strong>Mẫu nhanh BBT chuẩn SGK:</strong></div>
+                    <div class="vs-preset-row">
+                        <button type="button" class="vs-chip" onclick="setBBTPreset('-oo | -1 | 1 | +oo', 'y\'', '+ | 0 | - | 0 | +', 'y', '-oo | 3 | -1 | +oo', 'up | down | up')">Hàm bậc 3 (a &gt; 0)</button>
+                        <button type="button" class="vs-chip" onclick="setBBTPreset('-oo | 1 | +oo', 'y\'', '- | || | -', 'y', '2 | -oo || +oo | 2', 'down | down')">Phân thức 1/1 (y' &lt; 0)</button>
+                        <button type="button" class="vs-chip" onclick="setBBTPreset('-oo | 0 | 1 | 2 | +oo', 'y\'', '+ | 0 | - | || | - | 0 | +', 'y', '-oo | -1 | -oo || +oo | 3 | +oo', 'up | down | down | up')">Bậc 2 / Bậc 1 (2 cực trị)</button>
+                        <button type="button" class="vs-chip" onclick="setBBTPreset('-oo | 2 | +oo', 'f(x)', '- | 0 | +', 'Dấu', 'Âm (-) | 0 | Dương (+)', 'down | up')">Bảng xét dấu nhị thức</button>
+                    </div>
+                </div>
+
+                <!-- PANE 3: BẢNG BIỂU & THỐNG KÊ -->
+                <div id="vs-stats" class="vs-pane">
+                    <label for="stChartType">Loại biểu đồ thống kê (CT 2018)</label>
+                    <select id="stChartType" onchange="renderActiveVisual()">
+                        <option value="bar">Biểu đồ cột (Tần số / Giá trị)</option>
+                        <option value="histogram">Biểu đồ tần số ghép nhóm (Cột liền nhau)</option>
+                        <option value="line">Biểu đồ đoạn thẳng (Xu hướng)</option>
+                        <option value="pie">Biểu đồ quạt tròn (Tỉ lệ %)</option>
+                    </select>
+                    <label for="stTitle">Tiêu đề biểu đồ &amp; bảng số liệu</label>
+                    <input type="text" id="stTitle" value="Phổ điểm kiểm tra Toán lớp 12" oninput="renderActiveVisual()">
+                    <label for="stLabels">Các nhóm / Nhãn trục ngang (cách nhau dấu phẩy)</label>
+                    <input type="text" id="stLabels" value="[5;6), [6;7), [7;8), [8;9), [9;10]" oninput="renderActiveVisual()">
+                    <label for="stValues">Tần số / Giá trị tương ứng (cách nhau dấu phẩy)</label>
+                    <input type="text" id="stValues" value="6, 12, 18, 10, 4" oninput="renderActiveVisual()">
+                    <div id="stSummaryBox" class="status-bar ok" style="margin-top:10px; font-size:13px;"></div>
+                    <div class="vs-preset-row">
+                        <button type="button" class="vs-chip" onclick="setStatsPreset('histogram', 'Phổ điểm kiểm tra Toán 12', '[5;6), [6;7), [7;8), [8;9), [9;10]', '6, 12, 18, 10, 4')">Mẫu số liệu ghép nhóm</button>
+                        <button type="button" class="vs-chip" onclick="setStatsPreset('pie', 'Tỉ lệ xếp loại học lực', 'Tốt, Khá, Đạt, Chưa đạt', '14, 20, 8, 2')">Biểu đồ quạt tròn</button>
+                    </div>
+                </div>
+
+                <!-- PANE 4: HÌNH HỌC PHẲNG -->
+                <div id="vs-geo2d" class="vs-pane">
+                    <label for="g2Preset">Chọn mô hình Hình học phẳng</label>
+                    <select id="g2Preset" onchange="loadGeo2DPreset()">
+                        <option value="triangle_alt">Tam giác ABC, đường cao AH &amp; trung tuyến AM</option>
+                        <option value="circle_tangent">Đường tròn (O; R) và hai tiếp tuyến MA, MB</option>
+                        <option value="oxy_line_circle">Hệ tọa độ Oxy: Đường tròn &amp; Đường thẳng cắt nhau</option>
+                        <option value="custom">Tự nhập tọa độ điểm &amp; đoạn thẳng tùy ý</option>
+                    </select>
+                    <label for="g2Points">Danh sách điểm <code>Tên(x; y)</code> (cách nhau dấu phẩy)</label>
+                    <input type="text" id="g2Points" value="A(1; 4), B(-2; 0), C(4; 0), H(1; 0), M(1; 0)" oninput="renderActiveVisual()">
+                    <label for="g2Segments">Đoạn thẳng nối <code>AB, BC...</code> (thêm <code>:dash</code> cho nét đứt)</label>
+                    <input type="text" id="g2Segments" value="AB, BC, CA, AH:dash" oninput="renderActiveVisual()">
+                    <label for="g2Circles">Đường tròn <code>Tâm:BánKính</code> (tùy chọn, vd: <code>O:3</code>)</label>
+                    <input type="text" id="g2Circles" value="" oninput="renderActiveVisual()" placeholder="Ví dụ: O:3">
+                    <label class="checkbox-inline">
+                        <input type="checkbox" id="g2ShowGrid" checked onchange="renderActiveVisual()">
+                        Hiển thị lưới tọa độ Oxy
+                    </label>
+                </div>
+
+                <!-- PANE 5: HÌNH HỌC KHÔNG GIAN 3D -->
+                <div id="vs-geo3d" class="vs-pane">
+                    <label for="g3Preset">Chọn khối đa diện / hình không gian chuẩn SGK</label>
+                    <select id="g3Preset" onchange="renderActiveVisual()">
+                        <option value="pyramid_sa_perp">Hình chóp S.ABCD có SA ⊥ (ABCD) (đáy chữ nhật)</option>
+                        <option value="pyramid_regular">Hình chóp tứ giác đều S.ABCD (SO ⊥ đáy)</option>
+                        <option value="tetrahedron">Hình chóp tam giác S.ABC (Tứ diện)</option>
+                        <option value="prism_tri">Lăng trụ đứng tam giác ABC.A'B'C'</option>
+                        <option value="cube">Hình lập phương ABCD.A'B'C'D'</option>
+                        <option value="cylinder">Hình trụ tròn xoay (O; R, h)</option>
+                        <option value="cone">Hình nón tròn xoay (S, O; R, h)</option>
+                    </select>
+                    <label for="g3Yaw">Góc xoay ngang (Azimuth): <span id="g3YawVal">28</span>°</label>
+                    <input type="range" id="g3Yaw" min="-180" max="180" value="28" oninput="document.getElementById('g3YawVal').textContent=this.value; renderActiveVisual();" style="width:100%;">
+                    <label for="g3Pitch">Góc nhìn nghiêng (Elevation): <span id="g3PitchVal">22</span>°</label>
+                    <input type="range" id="g3Pitch" min="5" max="75" value="22" oninput="document.getElementById('g3PitchVal').textContent=this.value; renderActiveVisual();" style="width:100%;">
+                    <label class="checkbox-inline">
+                        <input type="checkbox" id="g3ShowOxyz" onchange="renderActiveVisual()">
+                        Gắn hệ trục tọa độ không gian Oxyz
+                    </label>
+                    <div class="vs-hint">Tự động phân biệt <strong>nét liền</strong> (cạnh nhìn thấy) và <strong>nét đứt</strong> (cạnh bị khuất) theo đúng quy tắc vẽ hình không gian phổ thông!</div>
+                </div>
+            </div>
+
+            <!-- KHUNG HIỂN THỊ BẢN VẼ SVG TRỰC TIẾP -->
+            <div class="vs-canvas-box">
+                <div class="vs-canvas-toolbar">
+                    <strong id="vsCanvasCaption" style="font-size:14px; color:var(--primary-dark);">Đồ thị hàm số y = f(x)</strong>
+                    <span style="font-size:12px; color:var(--muted);">Chuẩn nét vẽ SGK Toán CT 2018</span>
+                </div>
+                <div id="vsSvgContainer" style="width:100%; display:flex; justify-content:center; align-items:center;"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Khu vực Lịch sử hỗ trợ gần đây -->
+    <div id="secHistory" class="panel" style="margin-top:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <strong>Lịch sử hỗ trợ gần đây</strong>
+            <button type="button" class="btn btn-ghost" onclick="clearHistory()">Xóa lịch sử</button>
+        </div>
+        <div id="historyList" class="history-list"></div>
+    </div>
+
+    <footer class="app-footer">
+        <strong>Gia Sư AI Toán Phổ Thông (Lớp 1 &ndash; 12, Chương trình GDPT 2018)</strong><br>
+        Tác giả: <strong>Nguyễn Anh Tuấn</strong> &ndash; Trường <strong>THPT Trần Văn Dư</strong>
+    </footer>
+</div>
+
+<script>
+const SYLLABUS_2018 = {
+    1: [
+        "Các số trong phạm vi 10 và phép cộng, phép trừ trong phạm vi 10",
+        "Các số trong phạm vi 100 và phép cộng, phép trừ không nhớ",
+        "Hình vuông, hình tròn, hình tam giác, hình chữ nhật; vị trí và đo độ dài (cm)"
+    ],
+    2: [
+        "Phép cộng, phép trừ có nhớ trong phạm vi 100 và các số đến 1000",
+        "Phép nhân, phép chia trong bảng 2, 5; làm quen với một phần mấy",
+        "Đo lường (kg, lít, ngày - giờ); hình phẳng và khối trụ, khối cầu"
+    ],
+    3: [
+        "Các số đến 100 000 và bốn phép tính trong phạm vi 100 000",
+        "Biểu thức số, làm tròn số, chữ số La Mã và thống kê cơ bản",
+        "Điểm, đoạn thẳng, góc vuông, chu vi và diện tích hình vuông, hình chữ nhật"
+    ],
+    4: [
+        "Số tự nhiên lớn (lớp triệu), dãy số tự nhiên, trung bình cộng, tìm hai số khi biết tổng và hiệu",
+        "Phân số: tính chất cơ bản, so sánh và bốn phép tính với phân số",
+        "Góc nhọn, góc tù, góc bẹt; vuông góc, song song; đo diện tích (cm², dm², m²)"
+    ],
+    5: [
+        "Số thập phân và các phép tính với số thập phân; tỉ số phần trăm",
+        "Giải toán tỉ số phần trăm, tỉ lệ bản đồ, chuyển động đều cơ bản",
+        "Chu vi, diện tích tam giác, hình thang, hình tròn; hình hộp chữ nhật, hình lập phương, hình trụ"
+    ],
+    6: [
+        "Tập hợp, số tự nhiên, tính chia hết và số nguyên tố",
+        "Số nguyên, phân số và số thập phân",
+        "Hình học trực quan và tính đối xứng; dữ liệu và xác suất thực nghiệm"
+    ],
+    7: [
+        "Số hữu tỉ và số thực (căn bậc hai số học)",
+        "Tỉ lệ thức, đại lượng tỉ lệ thuận - tỉ lệ nghịch, biểu thức đại số",
+        "Tam giác bằng nhau, quan hệ trong tam giác, đường thẳng song song; thống kê và xác suất"
+    ],
+    8: [
+        "Đa thức nhiều biến, hằng đẳng thức đáng nhớ và phân thức đại số",
+        "Hàm số bậc nhất, phương trình bậc nhất một ẩn",
+        "Định lí Thales, tam giác đồng dạng, hình chóp đều; xác suất"
+    ],
+    9: [
+        "Phương trình và hệ phương trình bậc nhất hai ẩn; bất phương trình bậc nhất một ẩn",
+        "Căn thức bậc hai, căn thức bậc ba và hàm số y = ax^2 (a ≠ 0)",
+        "Hệ thức lượng tam giác vuông, đường tròn, hình trụ - nón - cầu; thống kê và xác suất"
+    ],
+    10: [
+        "Chương I: Mệnh đề và Tập hợp",
+        "Chương II: Bất phương trình và hệ bất phương trình bậc nhất hai ẩn",
+        "Chương III: Hệ thức lượng trong tam giác",
+        "Chương IV: Vectơ",
+        "Chương V: Các số đặc trưng của mẫu số liệu không ghép nhóm",
+        "Chương VI: Hàm số, đồ thị và ứng dụng",
+        "Chương VII: Phương pháp tọa độ trong mặt phẳng",
+        "Chương VIII: Đại số tổ hợp",
+        "Chương IX: Tính xác suất theo định nghĩa cổ điển"
+    ],
+    11: [
+        "Hàm số lượng giác và phương trình lượng giác",
+        "Dãy số, cấp số cộng và cấp số nhân",
+        "Giới hạn và hàm số liên tục; Hàm số mũ và hàm số lôgarit",
+        "Đạo hàm; Quan hệ vuông góc trong không gian; Xác suất"
+    ],
+    12: [
+        "Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số",
+        "Vectơ và hệ tọa độ trong không gian (Oxyz)",
+        "Nguyên hàm và tích phân",
+        "Các số đặc trưng đo mức độ phân tán và Xác suất có điều kiện"
+    ]
+};
+
+const HISTORY_KEY = "giasu_toan_pt_history_v3";
+const SAVED_ACCESS_KEY = "tvd_math_access_key_v1";
+const DEVICE_ID_STORAGE_KEY = "tvd_math_device_id_v1";
+const VIEW_PREF_KEY = "tvd_math_view_pref_v1";
+
+let activeController = null;
+let lastRawAnswer = "";
+let focusModeActive = false;
+let currentVisualTab = "vs-graph";
+
+function typesetMathElements(elements) {
+    if (!window.MathJax) return Promise.resolve();
+    const run = () => {
+        if (window.MathJax.typesetClear) {
+            try { window.MathJax.typesetClear(elements); } catch (_) {}
+        }
+        if (window.MathJax.typesetPromise) {
+            return window.MathJax.typesetPromise(elements).catch(() => {});
+        }
+        return Promise.resolve();
+    };
+    if (window.MathJax.startup && window.MathJax.startup.promise) {
+        return window.MathJax.startup.promise.then(run);
+    }
+    return run();
+}
+
+function setViewportMode(mode) {
+    document.body.classList.remove("mode-desktop-wide", "mode-desktop-compact", "mode-mobile-sim");
+    ["btnViewAuto", "btnViewDesktop", "btnViewMobile"].forEach((id) => {
+        const b = document.getElementById(id);
+        if (b) b.classList.remove("active");
+    });
+
+    const grid = document.getElementById("workspaceGrid");
+    if (mode === "desktop") {
+        document.body.classList.add("mode-desktop-wide");
+        grid.classList.add("split-active");
+        document.getElementById("btnViewDesktop").classList.add("active");
+    } else if (mode === "mobile") {
+        document.body.classList.add("mode-mobile-sim");
+        grid.classList.remove("split-active");
+        document.getElementById("btnViewMobile").classList.add("active");
+    } else {
+        grid.classList.add("split-active");
+        document.getElementById("btnViewAuto").classList.add("active");
+    }
+    try { localStorage.setItem(VIEW_PREF_KEY, mode); } catch (_) {}
+}
+
+function toggleSection(sectionId, btnId) {
+    const sec = document.getElementById(sectionId);
+    const btn = document.getElementById(btnId);
+    if (!sec) return;
+    const isHidden = sec.classList.toggle("hidden-section");
+    if (btn) btn.classList.toggle("active", !isHidden);
+}
+
+function toggleFocusMode() {
+    focusModeActive = !focusModeActive;
+    const btnFocus = document.getElementById("btnFocusMode");
+    const sections = [
+        { id: "secAccess", btn: "btnTogAccess" },
+        { id: "secAdmin", btn: "btnTogAdmin" },
+        { id: "secHistory", btn: "btnTogHistory" }
+    ];
+    if (focusModeActive) {
+        sections.forEach((s) => {
+            document.getElementById(s.id)?.classList.add("hidden-section");
+            document.getElementById(s.btn)?.classList.remove("active");
+        });
+        btnFocus.classList.add("active");
+        btnFocus.textContent = "Thoát tập trung";
+    } else {
+        document.getElementById("secAccess")?.classList.remove("hidden-section");
+        document.getElementById("btnTogAccess")?.classList.add("active");
+        document.getElementById("secHistory")?.classList.remove("hidden-section");
+        document.getElementById("btnTogHistory")?.classList.add("active");
+        btnFocus.classList.remove("active");
+        btnFocus.textContent = "Chế độ tập trung";
+    }
+}
+
+async function getOrCreateDeviceId() {
+    let saved = localStorage.getItem(DEVICE_ID_STORAGE_KEY);
+    if (saved && saved.length >= 12) return saved;
+
+    const fingerprint = [
+        navigator.userAgent || "",
+        navigator.language || "",
+        screen.width || "",
+        screen.height || "",
+        Intl.DateTimeFormat().resolvedOptions().timeZone || "",
+        crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2)
+    ].join("|");
+
+    const buf = new TextEncoder().encode(fingerprint);
+    const hashBuf = await crypto.subtle.digest("SHA-256", buf);
+    const hex = Array.from(new Uint8Array(hashBuf))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+
+    saved = "dev_" + hex.slice(0, 24);
+    localStorage.setItem(DEVICE_ID_STORAGE_KEY, saved);
+    return saved;
+}
+
+function loadSavedAccessKey() {
+    const saved = localStorage.getItem(SAVED_ACCESS_KEY);
+    if (saved) {
+        document.getElementById("accessKey").value = saved;
+        document.getElementById("rememberKey").checked = true;
+    }
+    document.getElementById("accessKey").addEventListener("input", syncSavedAccessKey);
+}
+
+function syncSavedAccessKey() {
+    const remember = document.getElementById("rememberKey").checked;
+    const val = document.getElementById("accessKey").value.trim();
+    if (remember && val) {
+        localStorage.setItem(SAVED_ACCESS_KEY, val);
+    } else if (!remember) {
+        localStorage.removeItem(SAVED_ACCESS_KEY);
+    }
+}
+
+function clearSavedKey() {
+    localStorage.removeItem(SAVED_ACCESS_KEY);
+    document.getElementById("accessKey").value = "";
+    updateQuotaDisplay(null);
+}
+
+function updateQuotaDisplay(quota) {
+    const box = document.getElementById("quotaBox");
+    if (!quota) {
+        box.className = "status-bar";
+        box.style.marginTop = "0";
+        box.textContent = "Chưa sử dụng mã khóa trên thiết bị này (Hạn mặc định: 365 ngày).";
+        return;
+    }
+    const maxLabel = quota.unlimited || quota.max === "unlimited" ? "Vô hạn" : String(quota.max);
+    const expDate = quota.expiresAt ? new Date(quota.expiresAt).toLocaleDateString("vi-VN") : "365 ngày";
+    const statusLabel = quota.active === false ? "Đã khóa" : "Đang hoạt động";
+    box.className = quota.active === false ? "status-bar err" : "status-bar ok";
+    box.style.marginTop = "0";
+    box.textContent = `${quota.name || "Người dùng"} • Đã dùng: ${quota.used}/${maxLabel} lượt • Hết hạn: ${expDate} • ${statusLabel}`;
+}
+
+function toggleMaxInput() {
+    const isUnlimited = document.getElementById("issueUnlimited").checked;
+    const maxInput = document.getElementById("issueMax");
+    maxInput.disabled = isUnlimited;
+    if (isUnlimited) {
+        maxInput.dataset.prevVal = maxInput.value || "100";
+        maxInput.value = "";
+        maxInput.placeholder = "Vô hạn";
+    } else {
+        maxInput.value = maxInput.dataset.prevVal || "100";
+        maxInput.placeholder = "100";
+    }
+}
+
+async function issueAccessKey() {
+    const workerUrl = getWorkerUrl();
+    const adminSecret = document.getElementById("adminSecret").value.trim();
+    const name = document.getElementById("issueName").value.trim() || "Học sinh";
+    const isUnlimited = document.getElementById("issueUnlimited").checked;
+    const maxVal = isUnlimited ? null : Math.max(1, Number(document.getElementById("issueMax").value || 100));
+    const daysVal = Math.max(1, Number(document.getElementById("issueDays").value || 365));
+    const outBox = document.getElementById("issuedResult");
+    const btn = document.getElementById("btnIssueKey");
+
+    if (!workerUrl) {
+        outBox.style.display = "block";
+        outBox.innerHTML = `<div class="err-box">Thiếu địa chỉ Cloudflare Worker.</div>`;
+        return;
+    }
+    if (!adminSecret) {
+        outBox.style.display = "block";
+        outBox.innerHTML = `<div class="err-box">Vui lòng nhập mã quản trị (ADMIN_SECRET).</div>`;
+        return;
+    }
+
+    btn.disabled = true;
+    outBox.style.display = "block";
+    outBox.innerHTML = "Đang cấp mã khóa mới...";
+
+    try {
+        const res = await fetch(`${workerUrl}/`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                action: "issue_key",
+                adminSecret,
+                name,
+                max: maxVal,
+                unlimited: isUnlimited,
+                days: daysVal
+            })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+            outBox.innerHTML = `<div class="err-box">Cấp mã thất bại: ${escapeHtml(data.error || `HTTP ${res.status}`)}</div>`;
+            return;
+        }
+        const expText = new Date(data.record.expiresAt).toLocaleDateString("vi-VN");
+        const quotaText = isUnlimited ? "Vô hạn lượt" : `${data.record.max} lượt`;
+        outBox.innerHTML = `
+            <div><strong>Đã tạo mã thành công cho:</strong> ${escapeHtml(name)}</div>
+            <div><strong>Mã khóa:</strong> <code>${escapeHtml(data.code)}</code></div>
+            <div><strong>Hạn dùng:</strong> ${daysVal} ngày (đến ${escapeHtml(expText)}) &bull; <strong>Hạn mức:</strong> ${escapeHtml(quotaText)} &bull; <strong>Thiết bị:</strong> Khóa theo thiết bị kích hoạt đầu tiên</div>
+        `;
+    } catch (err) {
+        outBox.innerHTML = `<div class="err-box">Lỗi kết nối khi cấp mã: ${escapeHtml(err.message)}</div>`;
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+function initGrades() {
+    const gradeSel = document.getElementById("grade");
+    for (let g = 1; g <= 12; g++) {
+        const opt = document.createElement("option");
+        opt.value = String(g);
+        opt.textContent = `Lớp ${g}`;
+        if (g === 10) opt.selected = true;
+        gradeSel.appendChild(opt);
+    }
+    onGradeChange();
+    if (window.APP_CONFIG && window.APP_CONFIG.WORKER_URL) {
+        const wInput = document.getElementById("workerUrl");
+        if (wInput) wInput.value = window.APP_CONFIG.WORKER_URL;
+    }
+    loadSavedAccessKey();
+    renderHistory();
+    renderActiveVisual();
+
+    try {
+        const savedView = localStorage.getItem(VIEW_PREF_KEY);
+        if (savedView) setViewportMode(savedView);
+    } catch (_) {}
+}
+
+function onGradeChange() {
+    const grade = Number(document.getElementById("grade").value);
+    const topicSel = document.getElementById("topic");
+    topicSel.innerHTML = "";
+    (SYLLABUS_2018[grade] || []).forEach((item) => {
+        const opt = document.createElement("option");
+        opt.value = item;
+        opt.textContent = item;
+        topicSel.appendChild(opt);
+    });
+}
+
+function setTargetField(fieldName) {
+    const radio = document.querySelector(`input[name="targetInput"][value="${fieldName}"]`);
+    if (radio) radio.checked = true;
+    updateLivePreview();
+}
+
+function toggleMathType() {
+    const drawer = document.getElementById("mathTypeDrawer");
+    const btn = document.getElementById("btnToggleMT");
+    const isOpen = drawer.classList.toggle("open");
+    btn.setAttribute("aria-expanded", String(isOpen));
+    btn.innerHTML = isOpen
+        ? "<span>&#10006; Ẩn bảng công thức MathType</span>"
+        : "<span>&#9000; Mở bảng công thức MathType 7.x</span>";
+
+    if (isOpen) {
+        typesetMathElements([drawer]);
+        updateLivePreview();
+    }
+}
+
+function filterMathTypeSymbols(query) {
+    const q = String(query || "").trim().toLowerCase();
+    const groups = document.querySelectorAll(".mt-group");
+    const tabs = document.querySelectorAll(".mt-tab");
+    if (!q) {
+        tabs.forEach((t, i) => t.classList.toggle("active", i === 0));
+        groups.forEach((g, i) => {
+            g.classList.toggle("active", i === 0);
+            g.querySelectorAll(".sym-btn").forEach((b) => (b.style.display = "flex"));
+        });
+        const firstGroup = groups[0];
+        if (firstGroup) typesetMathElements([firstGroup]);
+        return;
+    }
+    tabs.forEach((t) => t.classList.remove("active"));
+    groups.forEach((g) => {
+        let hasMatch = false;
+        g.querySelectorAll(".sym-btn").forEach((btn) => {
+            const kw = (btn.getAttribute("data-kw") || "").toLowerCase();
+            const txt = (btn.textContent || "").toLowerCase();
+            const match = kw.includes(q) || txt.includes(q);
+            btn.style.display = match ? "flex" : "none";
+            if (match) hasMatch = true;
+        });
+        g.classList.toggle("active", hasMatch);
+    });
+    const drawer = document.getElementById("mathTypeDrawer");
+    if (drawer) typesetMathElements([drawer]);
+}
+
+function switchTab(event, tabId) {
+    document.querySelectorAll(".mt-tab").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".mt-group").forEach((g) => g.classList.remove("active"));
+    event.currentTarget.classList.add("active");
+    const targetGroup = document.getElementById(tabId);
+    targetGroup.classList.add("active");
+    typesetMathElements([targetGroup]);
+}
+
+function insertSymbol(symbol) {
+    const chosen = document.querySelector('input[name="targetInput"]:checked')?.value || "work";
+    const field = document.getElementById(chosen);
+    const start = field.selectionStart ?? field.value.length;
+    const end = field.selectionEnd ?? field.value.length;
+    field.value = field.value.slice(0, start) + symbol + field.value.slice(end);
+    field.focus();
+    const caret = start + symbol.length;
+    field.setSelectionRange(caret, caret);
+    updateLivePreview();
+}
+
+function updateLivePreview() {
+    const drawer = document.getElementById("mathTypeDrawer");
+    if (!drawer.classList.contains("open")) return;
+    const chosen = document.querySelector('input[name="targetInput"]:checked')?.value || "work";
+    const val = document.getElementById(chosen).value.trim();
+    const previewEl = document.getElementById("mtLivePreview");
+    if (!val) {
+        previewEl.textContent = "Chưa có nội dung công thức.";
+        return;
+    }
+    previewEl.innerHTML = escapeHtml(val).replace(/\n/g, "<br>");
+    typesetMathElements([previewEl]);
+}
+
+function setWorkerStatus(text, state = "") {
+    const el = document.getElementById("workerStatus");
+    el.textContent = text;
+    el.className = "status-bar" + (state ? ` ${state}` : "");
+}
+
+function getWorkerUrl() {
+    return document.getElementById("workerUrl").value.trim().replace(/\/+$/, "");
+}
+
+async function checkWorker() {
+    const url = getWorkerUrl();
+    if (!url) {
+        setWorkerStatus("Vui lòng nhập địa chỉ Cloudflare Worker.", "err");
+        return;
+    }
+    setWorkerStatus("Đang kiểm tra kết nối...", "");
+    try {
+        const res = await fetch(`${url}/`, { method: "GET" });
+        const txt = await res.text();
+        if (!res.ok) {
+            setWorkerStatus(`Kết nối lỗi (HTTP ${res.status}): ${txt}`, "err");
+            return;
+        }
+        setWorkerStatus(`Worker sẵn sàng (${res.status}): ${txt}`, "ok");
+    } catch (err) {
+        setWorkerStatus(`Không kết nối được Worker: ${err.message}`, "err");
+    }
+}
+
+function stopRequest() {
+    if (activeController) {
+        activeController.abort();
+        activeController = null;
+    }
+}
+
+function clearInputs() {
+    document.getElementById("problem").value = "";
+    document.getElementById("work").value = "";
+    updateLivePreview();
+    document.getElementById("problem").focus();
+}
+
+function escapeHtml(str) {
+    return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+}
+
+/* ================= HỆ THỐNG RENDER HÌNH VẼ & ĐỒ THỊ TỪ LỜI GIẢI AI ================= */
+function renderVisualBlockFromJson(rawJson) {
+    try {
+        const cfg = JSON.parse(rawJson);
+        if (!cfg || !cfg.type) return "";
+        if (cfg.type === "graph") {
+            const svg = buildFunctionGraphSVG({
+                f1: cfg.f1 || cfg.expr || "x^2",
+                f2: cfg.f2 || "",
+                xMin: Number(cfg.xMin ?? -5),
+                xMax: Number(cfg.xMax ?? 5),
+                yMin: Number(cfg.yMin ?? -5),
+                yMax: Number(cfg.yMax ?? 5),
+                asym: cfg.asym || ""
+            });
+            return `<div class="ai-visual-embed"><div class="ai-visual-caption">${escapeHtml(cfg.title || "Đồ thị hàm số minh họa")}</div>${svg}</div>`;
+        }
+        if (cfg.type === "bbt") {
+            const svg = buildVariationTableSVG({
+                header: cfg.header || "-oo | -1 | 1 | +oo",
+                derivLabel: cfg.derivLabel || "y'",
+                signs: cfg.signs || "+ | 0 | - | 0 | +",
+                funcLabel: cfg.funcLabel || "y",
+                values: cfg.values || "-oo | 3 | -1 | +oo",
+                trends: cfg.trends || "up | down | up"
+            });
+            return `<div class="ai-visual-embed"><div class="ai-visual-caption">${escapeHtml(cfg.title || "Bảng biến thiên")}</div>${svg}</div>`;
+        }
+        if (cfg.type === "stats") {
+            const svg = buildStatsChartSVG({
+                chartType: cfg.chartType || "bar",
+                title: cfg.title || "Biểu đồ thống kê",
+                labels: Array.isArray(cfg.labels) ? cfg.labels.join(",") : (cfg.labels || "A, B, C"),
+                values: Array.isArray(cfg.values) ? cfg.values.join(",") : (cfg.values || "10, 20, 15")
+            }).svg;
+            return `<div class="ai-visual-embed">${svg}</div>`;
+        }
+        if (cfg.type === "geo2d") {
+            const svg = buildGeo2DSVG({
+                points: cfg.points || "A(0;3), B(-2;0), C(3;0)",
+                segments: cfg.segments || "AB, BC, CA",
+                circles: cfg.circles || "",
+                showGrid: cfg.showGrid !== false
+            });
+            return `<div class="ai-visual-embed"><div class="ai-visual-caption">${escapeHtml(cfg.title || "Hình học phẳng minh họa")}</div>${svg}</div>`;
+        }
+        if (cfg.type === "geo3d") {
+            const svg = buildGeo3DSVG({
+                preset: cfg.preset || "pyramid_sa_perp",
+                yaw: Number(cfg.yaw ?? 28),
+                pitch: Number(cfg.pitch ?? 22),
+                showOxyz: Boolean(cfg.showOxyz)
+            });
+            return `<div class="ai-visual-embed"><div class="ai-visual-caption">${escapeHtml(cfg.title || "Hình học không gian minh họa")}</div>${svg}</div>`;
+        }
+    } catch (_) {}
+    return "";
+}
+
+function formatMathMarkdown(text) {
+    const visualBlocks = [];
+    let step1 = text.replace(/```math-visual\s*([\s\S]*?)```/gi, (_, jsonBody) => {
+        const rendered = renderVisualBlockFromJson(jsonBody.trim());
+        const id = `@@VIS_${visualBlocks.length}@@`;
+        visualBlocks.push(rendered);
+        return id;
+    });
+
+    const mathBlocks = [];
+    let protectedText = step1.replace(/(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\$[^$\n]+\$|\\\([^\n]+\\\))/g, (match) => {
+        const id = `@@MATH_${mathBlocks.length}@@`;
+        mathBlocks.push(match);
+        return id;
+    });
+
+    let html = escapeHtml(protectedText)
+        .replace(/^###\s+(.*)$/gm, "<h4>$1</h4>")
+        .replace(/^##\s+(.*)$/gm, "<h3>$1</h3>")
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\n{2,}/g, "</p><p>")
+        .replace(/\n/g, "<br>");
+
+    html = `<p>${html}</p>`;
+    html = html.replace(/@@MATH_(\d+)@@/g, (_, idx) => mathBlocks[Number(idx)]);
+    html = html.replace(/@@VIS_(\d+)@@/g, (_, idx) => visualBlocks[Number(idx)]);
+    return html;
+}
+
+function extractAnswer(data) {
+    if (!data) return "";
+    for (const key of ["text", "answer", "reply", "result"]) {
+        if (typeof data[key] === "string" && data[key].trim()) {
+            return data[key].trim();
+        }
+    }
+    const parts = data?.candidates?.[0]?.content?.parts;
+    if (Array.isArray(parts)) {
+        const nonThought = parts
+            .filter((p) => typeof p.text === "string" && !p.thought)
+            .map((p) => p.text)
+            .join("\n")
+            .trim();
+        if (nonThought) return nonThought;
+
+        const anyPart = parts
+            .filter((p) => typeof p.text === "string")
+            .map((p) => p.text)
+            .join("\n")
+            .trim();
+        if (anyPart) return anyPart;
+    }
+    return "";
+}
+
+function buildPrompts(mode, grade, topic, difficulty, problem, work) {
+    const levelLabel =
+        difficulty === "co_ban"
+            ? "học sinh còn yếu/mất gốc, cần giải thích chậm rãi, ví dụ dễ hiểu"
+            : difficulty === "nang_cao"
+            ? "học sinh khá/giỏi, cần lập luận chặt chẽ, nêu mẹo/hướng mở rộng"
+            : "học sinh bám sát chuẩn kiến thức kỹ năng Toán phổ thông";
+
+    const visualInstruction = `Nếu bài toán liên quan đến khảo sát hàm số/đồ thị, bảng biến thiên, thống kê hoặc hình học phẳng/không gian, bạn CÓ THỂ chèn thêm 1 khối JSON trực quan theo cú pháp \`\`\`math-visual { ... } \`\`\` để ứng dụng tự vẽ hình SVG trực tiếp cho học sinh:
+- Đồ thị: {"type":"graph","title":"...","f1":"x^3-3*x+1","f2":"","xMin":-4,"xMax":4,"yMin":-4,"yMax":6,"asym":""}
+- Bảng biến thiên: {"type":"bbt","title":"...","header":"-oo | -1 | 1 | +oo","derivLabel":"y'","signs":"+ | 0 | - | 0 | +","funcLabel":"y","values":"-oo | 3 | -1 | +oo","trends":"up | down | up"}
+- Thống kê: {"type":"stats","chartType":"bar","title":"...","labels":"A, B, C","values":"10, 20, 15"}
+- Hình phẳng: {"type":"geo2d","title":"...","points":"A(1;4), B(-2;0), C(4;0)","segments":"AB, BC, CA","circles":"","showGrid":true}
+- Hình không gian: {"type":"geo3d","title":"...","preset":"pyramid_sa_perp","yaw":28,"pitch":22,"showOxyz":false} (preset: pyramid_sa_perp, pyramid_regular, tetrahedron, prism_tri, cube, cylinder, cone).`;
+
+    const baseRole = `Bạn là giáo viên Toán phổ thông Việt Nam theo Chương trình GDPT 2018, đang hỗ trợ ${levelLabel}. Trình bày tiếng Việt chuẩn xác, dùng công thức LaTeX đặt trong $...$ hoặc $$...$$. ${visualInstruction}`;
+
+    if (mode === "error") {
+        return {
+            title: "Kiểm tra & sửa lỗi bài làm",
+            systemPrompt: `${baseRole} Nhiệm vụ: kiểm tra bài làm của học sinh, chỉ ra từng chỗ sai hoặc thiếu điều kiện, giải thích vì sao sai, sau đó trình bày lời giải đúng từng bước.`,
+            prompt: [
+                `Lớp ${grade} — Chuyên đề: ${topic}`,
+                problem ? `Đề bài:\n${problem}` : "",
+                work ? `Bài làm của học sinh:\n${work}` : "Học sinh chưa ghi bài làm cụ thể, hãy phân tích các lỗi thường gặp ở dạng bài này và giải mẫu."
+            ].filter(Boolean).join("\n\n")
+        };
+    }
+
+    if (mode === "practice") {
+        return {
+            title: "Bài tập luyện tập tương tự",
+            systemPrompt: `${baseRole} Nhiệm vụ: tạo 2 bài tập tự luyện tương tự (1 bài cơ bản, 1 bài vận dụng) đúng chủ đề và khối lớp, sau đó phần cuối ghi mục "Đáp án & hướng dẫn vắn tắt" để học sinh tự đối chiếu.`,
+            prompt: [
+                `Lớp ${grade} — Chuyên đề: ${topic}`,
+                problem ? `Bài mẫu tham khảo:\n${problem}` : "Hãy tạo bài tập bám sát trọng tâm chuyên đề trên."
+            ].filter(Boolean).join("\n\n")
+        };
+    }
+
+    return {
+        title: "Hướng dẫn giải từ nền tảng",
+        systemPrompt: `${baseRole} Nhiệm vụ: nhắc lại khái niệm/công thức nền tảng cốt lõi, hướng dẫn giải từng bước rõ ràng từ dễ đến khó và nêu kết quả cuối cùng.`,
+        prompt: [
+            `Lớp ${grade} — Chuyên đề: ${topic}`,
+            problem ? `Đề bài:\n${problem}` : "",
+            work ? `Chỗ học sinh đang vướng:\n${work}` : ""
+        ].filter(Boolean).join("\n\n")
+    };
+}
+
+function setBusy(busy) {
+    ["btnError", "btnBasic", "btnPractice", "btnCheck"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = busy;
+    });
+    document.getElementById("btnStop").disabled = !busy;
+}
+
+async function runTutor(mode) {
+    const workerUrl = getWorkerUrl();
+    const accessKey = document.getElementById("accessKey").value.trim();
+    const model = document.getElementById("model").value;
+    const grade = document.getElementById("grade").value;
+    const topic = document.getElementById("topic").value;
+    const difficulty = document.getElementById("difficulty").value;
+    const problem = document.getElementById("problem").value.trim();
+    const work = document.getElementById("work").value.trim();
+
+    const wrap = document.getElementById("outputWrap");
+    const titleEl = document.getElementById("outputTitle");
+    const bodyEl = document.getElementById("outputBody");
+    const metaEl = document.getElementById("outputMeta");
+
+    wrap.classList.remove("empty-state");
+
+    if (!workerUrl) {
+        bodyEl.innerHTML = `<div class="err-box">Vui lòng nhập địa chỉ Cloudflare Worker trong phần Cài đặt &amp; Cấp mã.</div>`;
+        return;
+    }
+    if (!accessKey) {
+        bodyEl.innerHTML = `<div class="err-box">Vui lòng nhập mã khóa truy cập do giáo viên cấp trước khi sử dụng.</div>`;
+        document.getElementById("secAccess")?.classList.remove("hidden-section");
+        document.getElementById("accessKey").focus();
+        return;
+    }
+    if (!problem && !work && mode !== "practice") {
+        bodyEl.innerHTML = `<div class="err-box">Vui lòng nhập đề bài hoặc bài làm của học sinh trước khi gửi.</div>`;
+        return;
+    }
+
+    syncSavedAccessKey();
+
+    const { title, systemPrompt, prompt } = buildPrompts(mode, grade, topic, difficulty, problem, work);
+    titleEl.textContent = `${title} — Lớp ${grade}`;
+    bodyEl.innerHTML = "<p>Đang xác thực mã khóa và gửi yêu cầu tới Gia sư AI...</p>";
+    metaEl.textContent = "";
+    lastRawAnswer = "";
+
+    activeController = new AbortController();
+    setBusy(true);
+    const t0 = performance.now();
+
+    try {
+        const deviceId = await getOrCreateDeviceId();
+        const res = await fetch(`${workerUrl}/`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: activeController.signal,
+            body: JSON.stringify({ model, prompt, systemPrompt, accessKey, deviceId })
+        });
+
+        const rawText = await res.text();
+        let parsed;
+        try {
+            parsed = JSON.parse(rawText);
+        } catch (_) {
+            parsed = { text: rawText };
+        }
+
+        if (!res.ok) {
+            const msg = parsed?.error?.message || parsed?.error || rawText || `HTTP ${res.status}`;
+            bodyEl.innerHTML = `<div class="err-box">Lỗi (${res.status}): ${escapeHtml(String(msg))}</div>`;
+            return;
+        }
+
+        if (parsed?.quota) {
+            updateQuotaDisplay(parsed.quota);
+        }
+
+        const answer = extractAnswer(parsed);
+        if (!answer) {
+            bodyEl.innerHTML = `<div class="err-box">Máy chủ phản hồi nhưng không có nội dung lời giải. Thử bấm gửi lại hoặc đổi mô hình khác.</div>`;
+            return;
+        }
+
+        lastRawAnswer = answer;
+        bodyEl.innerHTML = formatMathMarkdown(answer);
+        const seconds = ((performance.now() - t0) / 1000).toFixed(1);
+        const quotaSummary = parsed?.quota
+            ? ` • Lượt: ${parsed.quota.used}/${parsed.quota.unlimited ? "Vô hạn" : parsed.quota.max}`
+            : "";
+        metaEl.textContent = `Lớp ${grade} • ${topic} • Model: ${model} • Thời gian: ${seconds}s${quotaSummary}`;
+
+        await typesetMathElements([bodyEl]);
+
+        saveHistory({
+            time: new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }),
+            grade,
+            topic,
+            modeTitle: title,
+            summary: problem || work || topic,
+            answer
+        });
+
+        wrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    } catch (err) {
+        if (err.name === "AbortError") {
+            bodyEl.innerHTML = `<div class="err-box">Đã dừng yêu cầu theo thao tác của người dùng.</div>`;
+        } else {
+            bodyEl.innerHTML = `<div class="err-box">Lỗi kết nối: ${escapeHtml(err.message)}</div>`;
+        }
+    } finally {
+        activeController = null;
+        setBusy(false);
+    }
+}
+
+function copyAnswer() {
+    if (!lastRawAnswer) return;
+    navigator.clipboard?.writeText(lastRawAnswer).then(() => {
+        const btn = document.getElementById("btnCopy");
+        const old = btn.textContent;
+        btn.textContent = "Đã sao chép!";
+        setTimeout(() => { btn.textContent = old; }, 1500);
+    });
+}
+
+function saveHistory(entry) {
+    try {
+        const current = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+        current.unshift(entry);
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(current.slice(0, 10)));
+        renderHistory();
+    } catch (_) {}
+}
+
+function renderHistory() {
+    const listEl = document.getElementById("historyList");
+    let items = [];
+    try {
+        items = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+    } catch (_) {}
+
+    if (!items.length) {
+        listEl.innerHTML = `<div style="color:var(--muted); font-size:13px;">Chưa có mục nào trong lịch sử.</div>`;
+        return;
+    }
+
+    listEl.innerHTML = "";
+    items.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "history-item";
+        row.innerHTML = `
+            <span class="history-text"><strong>[Lớp ${escapeHtml(String(item.grade))} - ${escapeHtml(item.time)}]</strong> ${escapeHtml(item.modeTitle)}: ${escapeHtml(item.summary)}</span>
+            <button type="button" class="btn btn-ghost" onclick="loadHistoryItem(${idx})">Xem lại</button>
+        `;
+        listEl.appendChild(row);
+    });
+}
+
+function loadHistoryItem(idx) {
+    try {
+        const items = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+        const item = items[idx];
+        if (!item) return;
+        const wrap = document.getElementById("outputWrap");
+        const titleEl = document.getElementById("outputTitle");
+        const bodyEl = document.getElementById("outputBody");
+        const metaEl = document.getElementById("outputMeta");
+
+        lastRawAnswer = item.answer;
+        wrap.classList.remove("empty-state");
+        titleEl.textContent = `${item.modeTitle} — Lớp ${item.grade}`;
+        bodyEl.innerHTML = formatMathMarkdown(item.answer);
+        metaEl.textContent = `Đã lưu lúc ${item.time} • ${item.topic}`;
+        typesetMathElements([bodyEl]);
+        wrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    } catch (_) {}
+}
+
+function clearHistory() {
+    localStorage.removeItem(HISTORY_KEY);
+    renderHistory();
+}
+
+/* ========================================================================= */
+/* ENGINE ĐỒ HỌA SVG TOÁN HỌC TRỰC QUAN (ĐỒ THỊ, BBT, THỐNG KÊ, 2D, 3D)     */
+/* ========================================================================= */
+function switchVisualTab(event, tabId) {
+    currentVisualTab = tabId;
+    document.querySelectorAll(".vs-tab").forEach((t) => t.classList.remove("active"));
+    document.querySelectorAll(".vs-pane").forEach((p) => p.classList.remove("active"));
+    event.currentTarget.classList.add("active");
+    document.getElementById(tabId).classList.add("active");
+    renderActiveVisual();
+}
+
+function compileMathExpr(exprStr) {
+    if (!exprStr || !exprStr.trim()) return null;
+    let s = exprStr.trim()
+        .replace(/\^/g, "**")
+        .replace(/(\d)([a-zA-Z(])/g, "$1*$2")
+        .replace(/(\))(\()/g, "$1*$2")
+        .replace(/(\))([a-zA-Z0-9])/g, "$1*$2")
+        .replace(/\bsin\b/g, "Math.sin")
+        .replace(/\bcos\b/g, "Math.cos")
+        .replace(/\btan\b/g, "Math.tan")
+        .replace(/\bcot\b/g, "(1/Math.tan)")
+        .replace(/\bsqrt\b/g, "Math.sqrt")
+        .replace(/\babs\b/g, "Math.abs")
+        .replace(/\bln\b/g, "Math.log")
+        .replace(/\blog\b/g, "Math.log")
+        .replace(/\bexp\b/g, "Math.exp")
+        .replace(/\bpi\b/gi, "Math.PI")
+        .replace(/\be\b/g, "Math.E");
+    try {
+        const fn = new Function("x", `try { return (${s}); } catch(e) { return NaN; }`);
+        fn(1);
+        return fn;
+    } catch (_) {
+        return null;
+    }
+}
+
+function setGraphPreset(f1, f2, xMin, xMax, yMin, yMax, asym) {
+    document.getElementById("gFunc1").value = f1;
+    document.getElementById("gFunc2").value = f2;
+    document.getElementById("gXMin").value = xMin;
+    document.getElementById("gXMax").value = xMax;
+    document.getElementById("gYMin").value = yMin;
+    document.getElementById("gYMax").value = yMax;
+    document.getElementById("gAsymptotes").value = asym;
+    renderActiveVisual();
+}
+
+function buildFunctionGraphSVG({ f1, f2, xMin, xMax, yMin, yMax, asym }) {
+    const W = 580, H = 380, pad = 34;
+    if (xMax <= xMin) xMax = xMin + 10;
+    if (yMax <= yMin) yMax = yMin + 10;
+
+    const toPxX = (x) => pad + ((x - xMin) / (xMax - xMin)) * (W - 2 * pad);
+    const toPxY = (y) => H - pad - ((y - yMin) / (yMax - yMin)) * (H - 2 * pad);
+
+    let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" style="width:100%; max-width:${W}px; height:auto; background:#fff; border-radius:8px; font-family:'Times New Roman', serif;">`;
+
+    // Lưới tọa độ
+    const stepX = Math.max(1, Math.round((xMax - xMin) / 10));
+    const stepY = Math.max(1, Math.round((yMax - yMin) / 8));
+    for (let x = Math.ceil(xMin); x <= Math.floor(xMax); x += stepX) {
+        const px = toPxX(x);
+        svg += `<line x1="${px}" y1="${pad}" x2="${px}" y2="${H - pad}" stroke="#e2e8f0" stroke-width="1"/>`;
+    }
+    for (let y = Math.ceil(yMin); y <= Math.floor(yMax); y += stepY) {
+        const py = toPxY(y);
+        svg += `<line x1="${pad}" y1="${py}" x2="${W - pad}" y2="${py}" stroke="#e2e8f0" stroke-width="1"/>`;
+    }
+
+    // Trục Ox, Oy
+    const oxY = Math.min(H - pad, Math.max(pad, toPxY(0)));
+    const oyX = Math.min(W - pad, Math.max(pad, toPxX(0)));
+    svg += `<line x1="${pad - 8}" y1="${oxY}" x2="${W - pad + 12}" y2="${oxY}" stroke="#1e293b" stroke-width="1.6"/>`;
+    svg += `<polygon points="${W - pad + 14},${oxY} ${W - pad + 6},${oxY - 4} ${W - pad + 6},${oxY + 4}" fill="#1e293b"/>`;
+    svg += `<text x="${W - pad + 14}" y="${oxY - 7}" font-size="14" font-style="italic" font-weight="bold" fill="#1e293b">x</text>`;
+
+    svg += `<line x1="${oyX}" y1="${H - pad + 8}" x2="${oyX}" y2="${pad - 12}" stroke="#1e293b" stroke-width="1.6"/>`;
+    svg += `<polygon points="${oyX},${pad - 14} ${oyX - 4},${pad - 6} ${oyX + 4},${pad - 6}" fill="#1e293b"/>`;
+    svg += `<text x="${oyX + 8}" y="${pad - 6}" font-size="14" font-style="italic" font-weight="bold" fill="#1e293b">y</text>`;
+
+    // Vạch chia & số trên trục
+    for (let x = Math.ceil(xMin); x <= Math.floor(xMax); x += stepX) {
+        if (x === 0) continue;
+        const px = toPxX(x);
+        svg += `<line x1="${px}" y1="${oxY - 3}" x2="${px}" y2="${oxY + 3}" stroke="#1e293b" stroke-width="1.2"/>`;
+        svg += `<text x="${px}" y="${oxY + 15}" font-size="11.5" text-anchor="middle" fill="#334155">${x}</text>`;
+    }
+    for (let y = Math.ceil(yMin); y <= Math.floor(yMax); y += stepY) {
+        if (y === 0) continue;
+        const py = toPxY(y);
+        svg += `<line x1="${oyX - 3}" y1="${py}" x2="${oyX + 3}" y2="${py}" stroke="#1e293b" stroke-width="1.2"/>`;
+        svg += `<text x="${oyX - 8}" y="${py + 4}" font-size="11.5" text-anchor="end" fill="#334155">${y}</text>`;
+    }
+    if (xMin <= 0 && xMax >= 0 && yMin <= 0 && yMax >= 0) {
+        svg += `<text x="${oyX - 8}" y="${oxY + 15}" font-size="12" font-style="italic" text-anchor="end" fill="#1e293b">O</text>`;
+    }
+
+    // Đường tiệm cận nét đứt
+    if (asym && asym.trim()) {
+        asym.split(",").forEach((item) => {
+            const t = item.trim().replace(/\s+/g, "");
+            if (t.startsWith("x=")) {
+                const xv = Number(t.slice(2));
+                if (!isNaN(xv) && xv >= xMin && xv <= xMax) {
+                    const px = toPxX(xv);
+                    svg += `<line x1="${px}" y1="${pad}" x2="${px}" y2="${H - pad}" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="6,4"/>`;
+                    svg += `<text x="${px + 4}" y="${pad + 14}" font-size="12" fill="#0f766e" font-weight="bold">x=${xv}</text>`;
+                }
+            } else if (t.startsWith("y=")) {
+                const fnAsym = compileMathExpr(t.slice(2));
+                if (fnAsym) {
+                    const p1x = toPxX(xMin), p1y = toPxY(fnAsym(xMin));
+                    const p2x = toPxX(xMax), p2y = toPxY(fnAsym(xMax));
+                    svg += `<line x1="${p1x}" y1="${p1y}" x2="${p2x}" y2="${p2y}" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="6,4"/>`;
+                }
+            }
+        });
+    }
+
+    // Vẽ đường cong hàm số
+    const plotCurve = (fn, color) => {
+        if (!fn) return "";
+        const steps = 650;
+        const dx = (xMax - xMin) / steps;
+        let path = "", penDown = false, prevPy = null;
+        for (let i = 0; i <= steps; i++) {
+            const x = xMin + i * dx;
+            const y = fn(x);
+            if (!isFinite(y) || isNaN(y) || y < yMin - (yMax - yMin) * 0.4 || y > yMax + (yMax - yMin) * 0.4) {
+                penDown = false;
+                prevPy = null;
+                continue;
+            }
+            const px = toPxX(x);
+            const py = toPxY(y);
+            if (prevPy !== null && Math.abs(py - prevPy) > H * 0.55) {
+                penDown = false;
+            }
+            if (!penDown) {
+                path += `M ${px.toFixed(1)} ${py.toFixed(1)} `;
+                penDown = true;
+            } else {
+                path += `L ${px.toFixed(1)} ${py.toFixed(1)} `;
+            }
+            prevPy = py;
+        }
+        return `<path d="${path}" fill="none" stroke="${color}" stroke-width="2.4" stroke-linecap="round"/>`;
+    };
+
+    svg += `<g clip-path="url(#graphClip)">`;
+    svg += `<defs><clipPath id="graphClip"><rect x="${pad}" y="${pad}" width="${W - 2 * pad}" height="${H - 2 * pad}"/></clipPath></defs>`;
+    svg += plotCurve(compileMathExpr(f1), "#1a73e8");
+    svg += plotCurve(compileMathExpr(f2), "#d93025");
+    svg += `</g>`;
+
+    // Chú thích góc trên
+    svg += `<rect x="${pad + 6}" y="${pad + 6}" width="195" height="${f2.trim() ? 42 : 24}" rx="5" fill="rgba(255,255,255,0.92)" stroke="#cbd5e1"/>`;
+    svg += `<text x="${pad + 14}" y="${pad + 22}" font-size="12.5" font-weight="bold" fill="#1a73e8">y = ${escapeHtml(f1)}</text>`;
+    if (f2.trim()) {
+        svg += `<text x="${pad + 14}" y="${pad + 39}" font-size="12.5" font-weight="bold" fill="#d93025">y = ${escapeHtml(f2)}</text>`;
+    }
+    svg += `</svg>`;
+    return svg;
+}
+
+/* 2. BẢNG BIẾN THIÊN CHUẨN SÁCH GIÁO KHOA TOÁN VIỆT NAM */
+function setBBTPreset(h, dl, s, fl, v, tr) {
+    document.getElementById("bbtHeader").value = h;
+    document.getElementById("bbtDerivLabel").value = dl;
+    document.getElementById("bbtSigns").value = s;
+    document.getElementById("bbtFuncLabel").value = fl;
+    document.getElementById("bbtValues").value = v;
+    document.getElementById("bbtTrends").value = tr;
+    renderActiveVisual();
+}
+
+function formatMathUnicode(str) {
+    return String(str || "")
+        .trim()
+        .replace(/-oo/gi, "−∞")
+        .replace(/\+oo/gi, "+∞")
+        .replace(/\boo\b/gi, "∞");
+}
+
+function buildVariationTableSVG({ header, derivLabel, signs, funcLabel, values, trends }) {
+    const xNodes = header.split("|").map(formatMathUnicode);
+    const signTokens = signs.split("|").map(formatMathUnicode);
+    const valNodes = values.split("|").map(formatMathUnicode);
+    const trendTokens = trends.split("|").map((t) => t.trim().toLowerCase());
+
+    const nCols = Math.max(2, xNodes.length);
+    const leftColW = 70;
+    const spanW = Math.max(95, Math.min(130, 500 / (nCols - 1)));
+    const W = leftColW + (nCols - 1) * spanW + 30;
+    const H = 225;
+    const r1 = 42, r2 = 84, r3 = 212;
+
+    let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" style="width:100%; max-width:${W}px; height:auto; background:#fff; border-radius:8px; font-family:'Times New Roman', serif;">`;
+    svg += `<defs><marker id="bbtArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1a73e8"/></marker></defs>`;
+
+    // Khung bảng & đường kẻ ngang/dọc
+    svg += `<rect x="8" y="8" width="${W - 16}" height="${H - 16}" fill="#fff" stroke="#1e293b" stroke-width="1.5"/>`;
+    svg += `<line x1="8" y1="${r1}" x2="${W - 8}" y2="${r1}" stroke="#1e293b" stroke-width="1.3"/>`;
+    svg += `<line x1="8" y1="${r2}" x2="${W - 8}" y2="${r2}" stroke="#1e293b" stroke-width="1.3"/>`;
+    svg += `<line x1="${leftColW}" y1="8" x2="${leftColW}" y2="${H - 8}" stroke="#1e293b" stroke-width="1.5"/>`;
+
+    // Nhãn cột trái: x, y', y
+    svg += `<text x="${leftColW / 2}" y="29" font-size="16" font-style="italic" font-weight="bold" text-anchor="middle" fill="#1e293b">x</text>`;
+    svg += `<text x="${leftColW / 2}" y="68" font-size="16" font-style="italic" font-weight="bold" text-anchor="middle" fill="#1e293b">${escapeHtml(derivLabel)}</text>`;
+    svg += `<text x="${leftColW / 2}" y="152" font-size="16" font-style="italic" font-weight="bold" text-anchor="middle" fill="#1e293b">${escapeHtml(funcLabel)}</text>`;
+
+    const getX = (i) => leftColW + 18 + i * spanW;
+
+    // Hàng x
+    xNodes.forEach((lbl, i) => {
+        const px = getX(i);
+        svg += `<text x="${px}" y="29" font-size="15" font-weight="bold" text-anchor="middle" fill="#0f172a">${escapeHtml(lbl)}</text>`;
+    });
+
+    // Hàng y': dấu trên khoảng (vị trí lẻ trong signTokens nếu đủ, hoặc map thông minh)
+    const isInterleaved = signTokens.length >= (2 * nCols - 3);
+    for (let i = 0; i < nCols - 1; i++) {
+        const midX = (getX(i) + getX(i + 1)) / 2;
+        const signStr = isInterleaved ? (signTokens[2 * i] || "") : (signTokens[i] || "");
+        svg += `<text x="${midX}" y="68" font-size="17" font-weight="bold" text-anchor="middle" fill="#d93025">${escapeHtml(signStr)}</text>`;
+    }
+    for (let i = 1; i < nCols - 1; i++) {
+        const px = getX(i);
+        const ptSym = isInterleaved ? (signTokens[2 * i - 1] || "0") : "0";
+        if (ptSym === "||") {
+            svg += `<line x1="${px - 2.5}" y1="${r1}" x2="${px - 2.5}" y2="${r2}" stroke="#1e293b" stroke-width="1.3"/>`;
+            svg += `<line x1="${px + 2.5}" y1="${r1}" x2="${px + 2.5}" y2="${r2}" stroke="#1e293b" stroke-width="1.3"/>`;
+        } else {
+            svg += `<text x="${px}" y="68" font-size="15" font-weight="bold" text-anchor="middle" fill="#1e293b">${escapeHtml(ptSym)}</text>`;
+        }
+    }
+
+    // Hàng y: Giá trị tại các mốc & Mũi tên biến thiên
+    const yTop = r2 + 24;
+    const yBot = r3 - 14;
+    const nodePos = [];
+
+    for (let i = 0; i < nCols; i++) {
+        const px = getX(i);
+        const rawV = valNodes[i] || "";
+        if (rawV.includes("||")) {
+            svg += `<line x1="${px - 2.5}" y1="${r2}" x2="${px - 2.5}" y2="${H - 8}" stroke="#1e293b" stroke-width="1.3"/>`;
+            svg += `<line x1="${px + 2.5}" y1="${r2}" x2="${px + 2.5}" y2="${H - 8}" stroke="#1e293b" stroke-width="1.3"/>`;
+            const parts = rawV.split("||").map((s) => s.trim());
+            const leftT = trendTokens[i - 1] || "down";
+            const rightT = trendTokens[i] || "down";
+            const yL = leftT === "up" ? yTop : yBot;
+            const yR = rightT === "up" ? yBot : yTop;
+            svg += `<text x="${px - 8}" y="${yL + 4}" font-size="14.5" font-weight="bold" text-anchor="end" fill="#0f172a">${escapeHtml(parts[0] || "")}</text>`;
+            svg += `<text x="${px + 8}" y="${yR + 4}" font-size="14.5" font-weight="bold" text-anchor="start" fill="#0f172a">${escapeHtml(parts[1] || "")}</text>`;
+            nodePos.push({ xL: px - 26, yL, xR: px + 26, yR });
+        } else {
+            const leftT = trendTokens[i - 1];
+            const rightT = trendTokens[i];
+            let py = (yTop + yBot) / 2;
+            if (leftT === "up" || rightT === "down") py = yTop;
+            else if (leftT === "down" || rightT === "up") py = yBot;
+            svg += `<text x="${px}" y="${py + 4}" font-size="15" font-weight="bold" text-anchor="middle" fill="#0f172a">${escapeHtml(rawV)}</text>`;
+            nodePos.push({ xL: px - 18, yL: py, xR: px + 18, yR: py });
+        }
+    }
+
+    // Mũi tên biến thiên từng khoảng
+    for (let i = 0; i < nCols - 1; i++) {
+        const p1 = nodePos[i];
+        const p2 = nodePos[i + 1];
+        if (!p1 || !p2) continue;
+        const tr = trendTokens[i] || "up";
+        const yStart = p1.yR;
+        const yEnd = p2.yL;
+        svg += `<line x1="${p1.xR}" y1="${yStart}" x2="${p2.xL}" y2="${yEnd}" stroke="#1a73e8" stroke-width="2" marker-end="url(#bbtArrow)"/>`;
+    }
+
+    svg += `</svg>`;
+    return svg;
+}
+
+/* 3. BẢNG BIỂU & BIỂU ĐỒ THỐNG KÊ */
+function setStatsPreset(type, title, labels, values) {
+    document.getElementById("stChartType").value = type;
+    document.getElementById("stTitle").value = title;
+    document.getElementById("stLabels").value = labels;
+    document.getElementById("stValues").value = values;
+    renderActiveVisual();
+}
+
+function buildStatsChartSVG({ chartType, title, labels, values }) {
+    const lblArr = labels.split(",").map((s) => s.trim()).filter(Boolean);
+    const valArr = values.split(",").map((s) => Number(s.trim()) || 0);
+    const n = Math.min(lblArr.length, valArr.length);
+    const L = lblArr.slice(0, n);
+    const V = valArr.slice(0, n);
+    const total = V.reduce((a, b) => a + b, 0);
+    const maxV = Math.max(1, ...V);
+
+    const W = 580, H = 350;
+    const palette = ["#1a73e8", "#0f766e", "#4f46e5", "#d97706", "#d93025", "#0891b2", "#7c3aed"];
+    let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" style="width:100%; max-width:${W}px; height:auto; background:#fff; border-radius:8px; font-family:'Times New Roman', serif;">`;
+    svg += `<text x="${W / 2}" y="26" font-size="16" font-weight="bold" text-anchor="middle" fill="#0f172a">${escapeHtml(title)}</text>`;
+
+    if (chartType === "pie") {
+        const cx = 190, cy = 185, r = 112;
+        let startAngle = -Math.PI / 2;
+        V.forEach((v, i) => {
+            const slice = total > 0 ? (v / total) * Math.PI * 2 : 0;
+            const endAngle = startAngle + slice;
+            const x1 = cx + r * Math.cos(startAngle);
+            const y1 = cy + r * Math.sin(startAngle);
+            const x2 = cx + r * Math.cos(endAngle);
+            const y2 = cy + r * Math.sin(endAngle);
+            const largeArc = slice > Math.PI ? 1 : 0;
+            const color = palette[i % palette.length];
+            svg += `<path d="M ${cx} ${cy} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="${color}" stroke="#fff" stroke-width="2"/>`;
+            const midA = startAngle + slice / 2;
+            const pct = total > 0 ? ((v / total) * 100).toFixed(1) : "0";
+            if (slice > 0.25) {
+                svg += `<text x="${(cx + r * 0.62 * Math.cos(midA)).toFixed(1)}" y="${(cy + r * 0.62 * Math.sin(midA)).toFixed(1)}" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">${pct}%</text>`;
+            }
+            // Chú giải bên phải
+            const ly = 75 + i * 26;
+            svg += `<rect x="345" y="${ly - 11}" width="14" height="14" rx="3" fill="${color}"/>`;
+            svg += `<text x="366" y="${ly}" font-size="13" fill="#1e293b">${escapeHtml(L[i])}: ${v} (${pct}%)</text>`;
+            startAngle = endAngle;
+        });
+    } else {
+        const padL = 52, padR = 24, padT = 48, padB = 52;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        svg += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#1e293b" stroke-width="1.5"/>`;
+        svg += `<line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#1e293b" stroke-width="1.5"/>`;
+
+        for (let k = 0; k <= 4; k++) {
+            const valTick = Math.round((maxV * k) / 4);
+            const py = H - padB - (plotH * k) / 4;
+            svg += `<line x1="${padL}" y1="${py}" x2="${W - padR}" y2="${py}" stroke="#e2e8f0" stroke-width="1"/>`;
+            svg += `<text x="${padL - 8}" y="${py + 4}" font-size="11.5" text-anchor="end" fill="#475569">${valTick}</text>`;
+        }
+
+        const slotW = plotW / Math.max(1, n);
+        const pts = [];
+        V.forEach((v, i) => {
+            const barH = (v / maxV) * (plotH * 0.9);
+            const cx = padL + (i + 0.5) * slotW;
+            const py = H - padB - barH;
+            pts.push(`${cx.toFixed(1)},${py.toFixed(1)}`);
+
+            if (chartType === "bar" || chartType === "histogram") {
+                const bw = chartType === "histogram" ? slotW : slotW * 0.62;
+                const bx = cx - bw / 2;
+                svg += `<rect x="${bx.toFixed(1)}" y="${py.toFixed(1)}" width="${bw.toFixed(1)}" height="${barH.toFixed(1)}" fill="${chartType === "histogram" ? "#3b82f6" : palette[i % palette.length]}" stroke="#1e3a8a" stroke-width="1.2" opacity="0.9"/>`;
+            }
+            svg += `<text x="${cx.toFixed(1)}" y="${(py - 6).toFixed(1)}" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#0f172a">${v}</text>`;
+            svg += `<text x="${cx.toFixed(1)}" y="${H - padB + 18}" font-size="12" text-anchor="middle" fill="#1e293b">${escapeHtml(L[i])}</text>`;
+        });
+
+        if (chartType === "line") {
+            svg += `<polyline points="${pts.join(" ")}" fill="none" stroke="#1a73e8" stroke-width="2.5"/>`;
+            pts.forEach((p) => {
+                const [px, py] = p.split(",");
+                svg += `<circle cx="${px}" cy="${py}" r="4.5" fill="#d93025" stroke="#fff" stroke-width="1.5"/>`;
+            });
+        }
+    }
+    svg += `</svg>`;
+    const meanApprox = total > 0 ? (V.reduce((acc, v, i) => acc + v * (i + 1), 0) / total).toFixed(2) : "0";
+    return {
+        svg,
+        summary: `Tổng cỡ mẫu n = ${total} • Số nhóm/giá trị: ${n} • Giá trị lớn nhất: ${maxV}`
+    };
+}
+
+/* 4. HÌNH HỌC PHẲNG (Oxy & EUCLIDE) */
+function loadGeo2DPreset() {
+    const p = document.getElementById("g2Preset").value;
+    if (p === "triangle_alt") {
+        document.getElementById("g2Points").value = "A(1; 4), B(-2; 0), C(4; 0), H(1; 0)";
+        document.getElementById("g2Segments").value = "AB, BC, CA, AH:dash";
+        document.getElementById("g2Circles").value = "";
+        document.getElementById("g2ShowGrid").checked = false;
+    } else if (p === "circle_tangent") {
+        document.getElementById("g2Points").value = "O(0; 0), M(5; 0), A(1.8; 2.4), B(1.8; -2.4)";
+        document.getElementById("g2Segments").value = "MA, MB, OA:dash, OB:dash, OM:dash, AB:dash";
+        document.getElementById("g2Circles").value = "O:3";
+        document.getElementById("g2ShowGrid").checked = false;
+    } else if (p === "oxy_line_circle") {
+        document.getElementById("g2Points").value = "I(1; 1), A(-2; 1), B(1; 4), M(-3; -1), N(4; 3)";
+        document.getElementById("g2Segments").value = "MN, IA:dash";
+        document.getElementById("g2Circles").value = "I:3";
+        document.getElementById("g2ShowGrid").checked = true;
+    }
+    renderActiveVisual();
+}
+
+function buildGeo2DSVG({ points, segments, circles, showGrid }) {
+    const ptsMap = {};
+    const ptList = [];
+    points.split(",").forEach((tok) => {
+        const m = tok.trim().match(/^([A-Za-z0-9']+)\s*\(\s*([+-]?\d*\.?\d+)\s*[;,]\s*([+-]?\d*\.?\d+)\s*\)$/);
+        if (m) {
+            const p = { name: m[1], x: Number(m[2]), y: Number(m[3]) };
+            ptsMap[p.name] = p;
+            ptList.push(p);
+        }
+    });
+
+    const W = 560, H = 370, pad = 42;
+    let xMin = -5, xMax = 6, yMin = -4, yMax = 5;
+    if (ptList.length) {
+        const xs = ptList.map((p) => p.x);
+        const ys = ptList.map((p) => p.y);
+        xMin = Math.min(-2, Math.floor(Math.min(...xs) - 2));
+        xMax = Math.max(3, Math.ceil(Math.max(...xs) + 2));
+        yMin = Math.min(-2, Math.floor(Math.min(...ys) - 2));
+        yMax = Math.max(3, Math.ceil(Math.max(...ys) + 2));
+    }
+    const span = Math.max(xMax - xMin, yMax - yMin);
+    const cx = (xMin + xMax) / 2, cy = (yMin + yMax) / 2;
+    const aspect = (W - 2 * pad) / (H - 2 * pad);
+    xMin = cx - (span * aspect) / 2;
+    xMax = cx + (span * aspect) / 2;
+    yMin = cy - span / 2;
+    yMax = cy + span / 2;
+
+    const toPxX = (x) => pad + ((x - xMin) / (xMax - xMin)) * (W - 2 * pad);
+    const toPxY = (y) => H - pad - ((y - yMin) / (yMax - yMin)) * (H - 2 * pad);
+    const scalePx = (W - 2 * pad) / (xMax - xMin);
+
+    let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" style="width:100%; max-width:${W}px; height:auto; background:#fff; border-radius:8px; font-family:'Times New Roman', serif;">`;
+
+    if (showGrid) {
+        for (let x = Math.ceil(xMin); x <= Math.floor(xMax); x++) {
+            svg += `<line x1="${toPxX(x)}" y1="${pad}" x2="${toPxX(x)}" y2="${H - pad}" stroke="#e2e8f0" stroke-width="1"/>`;
+        }
+        for (let y = Math.ceil(yMin); y <= Math.floor(yMax); y++) {
+            svg += `<line x1="${pad}" y1="${toPxY(y)}" x2="${W - pad}" y2="${toPxY(y)}" stroke="#e2e8f0" stroke-width="1"/>`;
+        }
+        const oxY = toPxY(0), oyX = toPxX(0);
+        if (oxY >= pad && oxY <= H - pad) {
+            svg += `<line x1="${pad}" y1="${oxY}" x2="${W - pad}" y2="${oxY}" stroke="#64748b" stroke-width="1.3"/>`;
+            svg += `<text x="${W - pad + 6}" y="${oxY + 4}" font-size="13" font-style="italic" fill="#475569">x</text>`;
+        }
+        if (oyX >= pad && oyX <= W - pad) {
+            svg += `<line x1="${oyX}" y1="${pad}" x2="${oyX}" y2="${H - pad}" stroke="#64748b" stroke-width="1.3"/>`;
+            svg += `<text x="${oyX + 5}" y="${pad - 4}" font-size="13" font-style="italic" fill="#475569">y</text>`;
+        }
+    }
+
+    // Đường tròn
+    if (circles && circles.trim()) {
+        circles.split(",").forEach((cStr) => {
+            const [cName, rStr] = cStr.trim().split(":");
+            const center = ptsMap[cName?.trim()];
+            const r = Number(rStr);
+            if (center && r > 0) {
+                svg += `<circle cx="${toPxX(center.x)}" cy="${toPxY(center.y)}" r="${r * scalePx}" fill="rgba(26,115,232,0.04)" stroke="#0f766e" stroke-width="2"/>`;
+            }
+        });
+    }
+
+    // Đoạn thẳng
+    if (segments && segments.trim()) {
+        segments.split(",").forEach((segStr) => {
+            const [pair, style] = segStr.trim().split(":");
+            if (!pair || pair.length < 2) return;
+            const p1 = ptsMap[pair[0]];
+            const p2 = ptsMap[pair.slice(1)];
+            if (p1 && p2) {
+                const dash = style === "dash" ? `stroke-dasharray="6,4" stroke="#d93025"` : `stroke="#1a73e8"`;
+                svg += `<line x1="${toPxX(p1.x)}" y1="${toPxY(p1.y)}" x2="${toPxX(p2.x)}" y2="${toPxY(p2.y)}" ${dash} stroke-width="2.1"/>`;
+            }
+        });
+    }
+
+    // Điểm & Nhãn tên điểm
+    ptList.forEach((p) => {
+        const px = toPxX(p.x), py = toPxY(p.y);
+        svg += `<circle cx="${px}" cy="${py}" r="4" fill="#0f172a"/>`;
+        svg += `<text x="${px + 7}" y="${py - 7}" font-size="14.5" font-weight="bold" fill="#0f172a">${escapeHtml(p.name)}</text>`;
+    });
+
+    svg += `</svg>`;
+    return svg;
+}
+
+/* 5. HÌNH HỌC KHÔNG GIAN 3D TƯƠNG TÁC XOAY GÓC NHÌN & NÉT KHUẤT */
+function buildGeo3DSVG({ preset, yaw, pitch, showOxyz }) {
+    const W = 560, H = 370;
+    const radY = (yaw * Math.PI) / 180;
+    const radP = (pitch * Math.PI) / 180;
+
+    // Chiếu trục đo 3D (x: hướng ra trước-trái, y: sang phải, z: thẳng đứng lên)
+    const project = ([x, y, z]) => {
+        const xr = x * Math.cos(radY) - y * Math.sin(radY);
+        const yr = x * Math.sin(radY) + y * Math.cos(radY);
+        const sx = W / 2 + yr * 44;
+        const sy = H / 2 + 34 - z * 44 * Math.cos(radP) + xr * 44 * Math.sin(radP);
+        return { x: sx, y: sy, depth: xr };
+    };
+
+    let vertices = {};
+    let edges = [];
+    let extraCurves = "";
+
+    if (preset === "pyramid_sa_perp") {
+        vertices = {
+            A: [-1.6, -1.8, -1.2],
+            B: [1.6, -1.8, -1.2],
+            C: [1.6, 2.0, -1.2],
+            D: [-1.6, 2.0, -1.2],
+            S: [-1.6, -1.8, 2.3]
+        };
+        edges = [
+            ["A", "B", "dash"], ["A", "D", "dash"], ["S", "A", "dash"],
+            ["B", "C", "solid"], ["C", "D", "solid"],
+            ["S", "B", "solid"], ["S", "C", "solid"], ["S", "D", "solid"]
+        ];
+    } else if (preset === "pyramid_regular") {
+        vertices = {
+            A: [-1.7, -1.7, -1.2],
+            B: [1.7, -1.7, -1.2],
+            C: [1.7, 1.7, -1.2],
+            D: [-1.7, 1.7, -1.2],
+            O: [0, 0, -1.2],
+            S: [0, 0, 2.3]
+        };
+        edges = [
+            ["A", "B", "dash"], ["A", "D", "dash"], ["S", "A", "dash"],
+            ["A", "C", "dash"], ["B", "D", "dash"], ["S", "O", "dash"],
+            ["B", "C", "solid"], ["C", "D", "solid"],
+            ["S", "B", "solid"], ["S", "C", "solid"], ["S", "D", "solid"]
+        ];
+    } else if (preset === "tetrahedron") {
+        vertices = {
+            A: [1.8, -1.5, -1.1],
+            B: [-1.6, -1.8, -1.1],
+            C: [0.2, 2.2, -1.1],
+            S: [-0.2, -0.2, 2.2]
+        };
+        edges = [
+            ["B", "C", "dash"],
+            ["A", "B", "solid"], ["A", "C", "solid"],
+            ["S", "A", "solid"], ["S", "B", "solid"], ["S", "C", "solid"]
+        ];
+    } else if (preset === "prism_tri") {
+        vertices = {
+            A: [1.7, -1.4, -1.4],
+            B: [-1.5, -1.7, -1.4],
+            C: [0.1, 2.0, -1.4],
+            "A'": [1.7, -1.4, 1.8],
+            "B'": [-1.5, -1.7, 1.8],
+            "C'": [0.1, 2.0, 1.8]
+        };
+        edges = [
+            ["B", "C", "dash"],
+            ["A", "B", "solid"], ["A", "C", "solid"],
+            ["A'", "B'", "solid"], ["B'", "C'", "solid"], ["C'", "A'", "solid"],
+            ["A", "A'", "solid"], ["B", "B'", "solid"], ["C", "C'", "solid"]
+        ];
+    } else if (preset === "cube") {
+        vertices = {
+            A: [-1.4, -1.4, -1.4], B: [1.4, -1.4, -1.4], C: [1.4, 1.4, -1.4], D: [-1.4, 1.4, -1.4],
+            "A'": [-1.4, -1.4, 1.4], "B'": [1.4, -1.4, 1.4], "C'": [1.4, 1.4, 1.4], "D'": [-1.4, 1.4, 1.4]
+        };
+        edges = [
+            ["A", "B", "dash"], ["A", "D", "dash"], ["A", "A'", "dash"],
+            ["B", "C", "solid"], ["C", "D", "solid"],
+            ["A'", "B'", "solid"], ["B'", "C'", "solid"], ["C'", "D'", "solid"], ["D'", "A'", "solid"],
+            ["B", "B'", "solid"], ["C", "C'", "solid"], ["D", "D'", "solid"]
+        ];
+    } else if (preset === "cylinder" || preset === "cone") {
+        const rx = 95, ry = 28, cx = W / 2, yBot = 285, yTop = 105;
+        let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" style="width:100%; max-width:${W}px; height:auto; background:#fff; border-radius:8px; font-family:'Times New Roman', serif;">`;
+        // Đáy dưới (nửa sau nét đứt, nửa trước nét liền)
+        svg += `<path d="M ${cx - rx} ${yBot} A ${rx} ${ry} 0 0 1 ${cx + rx} ${yBot}" fill="none" stroke="#1a73e8" stroke-width="1.8" stroke-dasharray="6,4"/>`;
+        svg += `<path d="M ${cx - rx} ${yBot} A ${rx} ${ry} 0 0 0 ${cx + rx} ${yBot}" fill="none" stroke="#1a73e8" stroke-width="2.1"/>`;
+        svg += `<circle cx="${cx}" cy="${yBot}" r="3.5" fill="#0f172a"/><text x="${cx + 6}" y="${yBot + 15}" font-size="14" font-weight="bold">O</text>`;
+        svg += `<line x1="${cx}" y1="${yBot}" x2="${cx + rx}" y2="${yBot}" stroke="#d93025" stroke-width="1.5" stroke-dasharray="5,4"/>`;
+        svg += `<text x="${cx + rx / 2}" y="${yBot - 5}" font-size="13.5" font-style="italic" fill="#d93025">R</text>`;
+
+        if (preset === "cylinder") {
+            svg += `<ellipse cx="${cx}" cy="${yTop}" rx="${rx}" ry="${ry}" fill="rgba(26,115,232,0.05)" stroke="#1a73e8" stroke-width="2.1"/>`;
+            svg += `<line x1="${cx - rx}" y1="${yTop}" x2="${cx - rx}" y2="${yBot}" stroke="#1a73e8" stroke-width="2.1"/>`;
+            svg += `<line x1="${cx + rx}" y1="${yTop}" x2="${cx + rx}" y2="${yBot}" stroke="#1a73e8" stroke-width="2.1"/>`;
+            svg += `<line x1="${cx}" y1="${yTop}" x2="${cx}" y2="${yBot}" stroke="#0f766e" stroke-width="1.6" stroke-dasharray="6,4"/>`;
+            svg += `<circle cx="${cx}" cy="${yTop}" r="3.5" fill="#0f172a"/><text x="${cx + 6}" y="${yTop - 6}" font-size="14" font-weight="bold">O'</text>`;
+            svg += `<text x="${cx - 16}" y="${(yTop + yBot) / 2}" font-size="14" font-style="italic" fill="#0f766e">h</text>`;
+        } else {
+            svg += `<line x1="${cx - rx}" y1="${yBot}" x2="${cx}" y2="${yTop}" stroke="#1a73e8" stroke-width="2.1"/>`;
+            svg += `<line x1="${cx + rx}" y1="${yBot}" x2="${cx}" y2="${yTop}" stroke="#1a73e8" stroke-width="2.1"/>`;
+            svg += `<line x1="${cx}" y1="${yTop}" x2="${cx}" y2="${yBot}" stroke="#0f766e" stroke-width="1.6" stroke-dasharray="6,4"/>`;
+            svg += `<circle cx="${cx}" cy="${yTop}" r="3.5" fill="#0f172a"/><text x="${cx + 6}" y="${yTop - 6}" font-size="14" font-weight="bold">S</text>`;
+            svg += `<text x="${cx - 16}" y="${(yTop + yBot) / 2}" font-size="14" font-style="italic" fill="#0f766e">h</text>`;
+            svg += `<text x="${cx + rx * 0.56}" y="${(yTop + yBot) / 2 - 4}" font-size="14" font-style="italic" fill="#1a73e8">l</text>`;
+        }
+        svg += `</svg>`;
+        return svg;
+    }
+
+    let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" style="width:100%; max-width:${W}px; height:auto; background:#fff; border-radius:8px; font-family:'Times New Roman', serif;">`;
+
+    if (showOxyz) {
+        const o = project([-1.6, -1.8, -1.2]);
+        const ax = project([2.6, -1.8, -1.2]);
+        const ay = project([-1.6, 2.8, -1.2]);
+        const az = project([-1.6, -1.8, 2.9]);
+        svg += `<line x1="${o.x}" y1="${o.y}" x2="${ax.x}" y2="${ax.y}" stroke="#0f766e" stroke-width="1.5"/>`;
+        svg += `<text x="${ax.x + 5}" y="${ax.y + 4}" font-size="13.5" font-style="italic" font-weight="bold" fill="#0f766e">x</text>`;
+        svg += `<line x1="${o.x}" y1="${o.y}" x2="${ay.x}" y2="${ay.y}" stroke="#0f766e" stroke-width="1.5"/>`;
+        svg += `<text x="${ay.x + 5}" y="${ay.y + 4}" font-size="13.5" font-style="italic" font-weight="bold" fill="#0f766e">y</text>`;
+        svg += `<line x1="${o.x}" y1="${o.y}" x2="${az.x}" y2="${az.y}" stroke="#0f766e" stroke-width="1.5"/>`;
+        svg += `<text x="${az.x + 5}" y="${az.y - 4}" font-size="13.5" font-style="italic" font-weight="bold" fill="#0f766e">z</text>`;
+    }
+
+    edges.forEach(([u, v, style]) => {
+        const p1 = project(vertices[u]);
+        const p2 = project(vertices[v]);
+        const dash = style === "dash" ? `stroke-dasharray="6,4" stroke="#64748b"` : `stroke="#1a73e8"`;
+        svg += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" ${dash} stroke-width="2"/>`;
+    });
+
+    Object.entries(vertices).forEach(([name, coord]) => {
+        const p = project(coord);
+        const offsetY = coord[2] > 0 ? -8 : 15;
+        svg += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.6" fill="#0f172a"/>`;
+        svg += `<text x="${(p.x + 6).toFixed(1)}" y="${(p.y + offsetY).toFixed(1)}" font-size="14.5" font-weight="bold" fill="#0f172a">${escapeHtml(name)}</text>`;
+    });
+
+    svg += `</svg>`;
+    return svg;
+}
+
+function renderActiveVisual() {
+    const container = document.getElementById("vsSvgContainer");
+    const caption = document.getElementById("vsCanvasCaption");
+    if (!container) return;
+
+    if (currentVisualTab === "vs-graph") {
+        const f1 = document.getElementById("gFunc1").value;
+        const f2 = document.getElementById("gFunc2").value;
+        caption.textContent = `Đồ thị hàm số y = ${f1}${f2.trim() ? ` và y = ${f2}` : ""}`;
+        container.innerHTML = buildFunctionGraphSVG({
+            f1,
+            f2,
+            xMin: Number(document.getElementById("gXMin").value),
+            xMax: Number(document.getElementById("gXMax").value),
+            yMin: Number(document.getElementById("gYMin").value),
+            yMax: Number(document.getElementById("gYMax").value),
+            asym: document.getElementById("gAsymptotes").value
+        });
+    } else if (currentVisualTab === "vs-bbt") {
+        caption.textContent = "Bảng biến thiên & xét dấu chuẩn SGK";
+        container.innerHTML = buildVariationTableSVG({
+            header: document.getElementById("bbtHeader").value,
+            derivLabel: document.getElementById("bbtDerivLabel").value,
+            signs: document.getElementById("bbtSigns").value,
+            funcLabel: document.getElementById("bbtFuncLabel").value,
+            values: document.getElementById("bbtValues").value,
+            trends: document.getElementById("bbtTrends").value
+        });
+    } else if (currentVisualTab === "vs-stats") {
+        const title = document.getElementById("stTitle").value;
+        caption.textContent = `Biểu đồ thống kê: ${title}`;
+        const res = buildStatsChartSVG({
+            chartType: document.getElementById("stChartType").value,
+            title,
+            labels: document.getElementById("stLabels").value,
+            values: document.getElementById("stValues").value
+        });
+        container.innerHTML = res.svg;
+        document.getElementById("stSummaryBox").textContent = res.summary;
+    } else if (currentVisualTab === "vs-geo2d") {
+        caption.textContent = "Hình học phẳng trực quan";
+        container.innerHTML = buildGeo2DSVG({
+            points: document.getElementById("g2Points").value,
+            segments: document.getElementById("g2Segments").value,
+            circles: document.getElementById("g2Circles").value,
+            showGrid: document.getElementById("g2ShowGrid").checked
+        });
+    } else if (currentVisualTab === "vs-geo3d") {
+        caption.textContent = "Hình học không gian 3D (Kéo thanh trượt để xoay góc nhìn)";
+        container.innerHTML = buildGeo3DSVG({
+            preset: document.getElementById("g3Preset").value,
+            yaw: Number(document.getElementById("g3Yaw").value),
+            pitch: Number(document.getElementById("g3Pitch").value),
+            showOxyz: document.getElementById("g3ShowOxyz").checked
+        });
+    }
+}
+
+function insertVisualToAnswer() {
+    const svgEl = document.querySelector("#vsSvgContainer svg");
+    if (!svgEl) return;
+    const caption = document.getElementById("vsCanvasCaption").textContent;
+    const wrap = document.getElementById("outputWrap");
+    const bodyEl = document.getElementById("outputBody");
+    wrap.classList.remove("empty-state");
+    if (bodyEl.querySelector("p")?.textContent.includes("Nhập đề bài hoặc bài làm")) {
+        bodyEl.innerHTML = "";
+    }
+    const block = document.createElement("div");
+    block.className = "ai-visual-embed";
+    block.innerHTML = `<div class="ai-visual-caption">${escapeHtml(caption)}</div>${svgEl.outerHTML}`;
+    bodyEl.appendChild(block);
+    wrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function downloadVisualPNG() {
+    const svgEl = document.querySelector("#vsSvgContainer svg");
+    if (!svgEl) return;
+    const serializer = new XMLSerializer();
+    const svgStr = serializer.serializeToString(svgEl);
+    const svgBlob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(svgBlob);
+    const img = new Image();
+    img.onload = () => {
+        const vb = svgEl.viewBox.baseVal;
+        const w = (vb && vb.width ? vb.width : 580) * 2;
+        const h = (vb && vb.height ? vb.height : 380) * 2;
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        const link = document.createElement("a");
+        link.download = `hinh-toan-pt-${Date.now()}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+    };
+    img.src = url;
+}
+
+initGrades();
+</script>
+</body>
+</html>
