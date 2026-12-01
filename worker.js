@@ -1,11 +1,6 @@
 /**
  * Cloudflare Worker Proxy & Quản lý Mã khóa cho ứng dụng Gia Sư AI Toán Phổ Thông
  * Tác giả: Nguyễn Anh Tuấn – THPT Trần Văn Dư
- *
- * Biến môi trường & KV cần cấu hình trên Cloudflare Dashboard:
- * - Secret: GEMINI_API_KEY (API Key từ Google AI Studio)
- * - Secret: ADMIN_SECRET (Mật khẩu quản trị để tạo / quản lý mã khóa)
- * - KV Namespace Binding: KEYS_KV (Lưu trữ thông tin mã khóa, lượt dùng, thiết bị kích hoạt)
  */
 
 const CORS_HEADERS = {
@@ -56,18 +51,91 @@ function formatQuota(record) {
     };
 }
 
+function getRemainingTtlSeconds(record) {
+    if (!record?.expiresAt) return undefined;
+    const expMs = Date.parse(record.expiresAt);
+    if (!Number.isFinite(expMs)) return undefined;
+    const diffSec = Math.floor((expMs - Date.now()) / 1000);
+    return diffSec > 60 ? diffSec : undefined;
+}
+
+async function saveKeyRecord(kv, accessKey, record) {
+    const ttl = getRemainingTtlSeconds(record);
+    if (ttl) {
+        await kv.put(`key:${accessKey}`, JSON.stringify(record), { expirationTtl: ttl });
+    } else {
+        await kv.put(`key:${accessKey}`, JSON.stringify(record));
+    }
+}
+
+async function loadAndValidateKey(kv, accessKey, deviceId, { bindDevice = true } = {}) {
+    if (!accessKey) {
+        return { ok: false, status: 401, error: "Thiếu mã khóa truy cập." };
+    }
+
+    const rawRecord = await kv.get(`key:${accessKey}`);
+    if (!rawRecord) {
+        return { ok: false, status: 403, error: "Mã khóa không tồn tại hoặc nhập chưa đúng." };
+    }
+
+    let record;
+    try {
+        record = JSON.parse(rawRecord);
+    } catch {
+        return { ok: false, status: 500, error: "Dữ liệu mã khóa trong KV bị lỗi định dạng." };
+    }
+
+    if (record.active === false) {
+        return { ok: false, status: 403, error: "Mã khóa này đã bị giáo viên khóa." };
+    }
+    if (record.expiresAt && Date.now() > Date.parse(record.expiresAt)) {
+        return { ok: false, status: 403, error: "Mã khóa đã hết thời hạn sử dụng." };
+    }
+    if (!record.unlimited && typeof record.max === "number" && (record.used || 0) >= record.max) {
+        return { ok: false, status: 403, error: `Mã khóa đã dùng hết ${record.max} lượt cho phép.` };
+    }
+
+    let mutated = false;
+    if (deviceId) {
+        if (!record.deviceId) {
+            if (bindDevice) {
+                record.deviceId = deviceId;
+                record.boundAt = new Date().toISOString();
+                mutated = true;
+            }
+        } else if (record.deviceId !== deviceId) {
+            return {
+                ok: false,
+                status: 403,
+                error: "Mã khóa này đã được kích hoạt cố định trên một thiết bị khác.",
+            };
+        }
+    }
+
+    if (mutated) {
+        await saveKeyRecord(kv, accessKey, record);
+    }
+
+    return { ok: true, record };
+}
+
 export default {
     async fetch(request, env) {
         if (request.method === "OPTIONS") {
             return new Response(null, { status: 204, headers: CORS_HEADERS });
         }
 
-        // Endpoint kiểm tra kết nối Worker (nút "Kiểm tra kết nối Worker" trong HTML)
+        // Endpoint kiểm tra kết nối Worker
         if (request.method === "GET") {
             const hasApiKey = Boolean((env.GEMINI_API_KEY || "").trim());
             const hasKV = Boolean(env.KEYS_KV);
+            const hasAdmin = Boolean((env.ADMIN_SECRET || "").trim());
             return new Response(
-                `Cloudflare Worker đang hoạt động bình thường (Gemini API: ${hasApiKey ? "OK" : "Thiếu GEMINI_API_KEY"}, KV: ${hasKV ? "OK" : "Chưa gắn KEYS_KV"}).`,
+                `Cloudflare Worker đang hoạt động bình thường (Gemini API: ${
+                    hasApiKey ? "OK" : "Thiếu GEMINI_API_KEY"
+                }, KV: ${hasKV ? "OK" : "Chưa gắn KEYS_KV"}, Admin: ${
+                    hasAdmin ? "OK" : "Thiếu ADMIN_SECRET"
+                }).`,
                 {
                     status: 200,
                     headers: { "Content-Type": "text/plain; charset=utf-8", ...CORS_HEADERS },
@@ -130,7 +198,6 @@ export default {
 
             const now = Date.now();
             const expiresAt = new Date(now + days * 24 * 60 * 60 * 1000).toISOString();
-            const ttlSeconds = Math.max(60, Math.ceil((days * 24 * 60 * 60 * 1000) / 1000));
 
             let code = generateAccessCode();
             let exists = await env.KEYS_KV.get(`key:${code}`);
@@ -153,7 +220,7 @@ export default {
                 expiresAt,
             };
 
-            await env.KEYS_KV.put(`key:${code}`, JSON.stringify(record), { expirationTtl: ttlSeconds });
+            await saveKeyRecord(env.KEYS_KV, code, record);
             return jsonResponse({
                 ok: true,
                 code,
@@ -179,47 +246,17 @@ export default {
                 );
             }
 
-            const rawRecord = await env.KEYS_KV.get(`key:${accessKey}`);
-            if (!rawRecord) {
-                return jsonResponse(
-                    { ok: false, error: "Mã khóa không tồn tại hoặc nhập chưa đúng." },
-                    403
-                );
-            }
-
-            const record = JSON.parse(rawRecord);
-            if (record.active === false) {
-                return jsonResponse({ ok: false, error: "Mã khóa này đã bị giáo viên khóa." }, 403);
-            }
-            if (record.expiresAt && Date.now() > Date.parse(record.expiresAt)) {
-                return jsonResponse({ ok: false, error: "Mã khóa đã hết thời hạn sử dụng." }, 403);
-            }
-            if (!record.unlimited && typeof record.max === "number" && record.used >= record.max) {
-                return jsonResponse(
-                    { ok: false, error: `Mã khóa đã dùng hết ${record.max} lượt cho phép.` },
-                    403
-                );
-            }
-            if (deviceId) {
-                if (!record.deviceId) {
-                    record.deviceId = deviceId;
-                    record.boundAt = new Date().toISOString();
-                    await env.KEYS_KV.put(`key:${accessKey}`, JSON.stringify(record));
-                } else if (record.deviceId !== deviceId) {
-                    return jsonResponse(
-                        {
-                            ok: false,
-                            error: "Mã khóa này đã được kích hoạt cố định trên một thiết bị khác.",
-                        },
-                        403
-                    );
-                }
+            const check = await loadAndValidateKey(env.KEYS_KV, accessKey, deviceId, {
+                bindDevice: true,
+            });
+            if (!check.ok) {
+                return jsonResponse({ ok: false, error: check.error }, check.status);
             }
 
             return jsonResponse({
                 ok: true,
                 code: accessKey,
-                quota: formatQuota(record),
+                quota: formatQuota(check.record),
             });
         }
 
@@ -230,7 +267,7 @@ export default {
         const deviceId = String(body.deviceId || "").trim();
         const prompt = String(body.prompt || "").trim();
         const systemPrompt = String(body.systemPrompt || "").trim();
-        const requestedModel = String(body.model || "gemini-3.6-flash").trim();
+        const requestedModel = String(body.model || env.GEMINI_MODEL || "gemini-2.5-flash").trim();
 
         if (!accessKey) {
             return jsonResponse({ ok: false, error: "Thiếu mã khóa truy cập." }, 401);
@@ -248,48 +285,19 @@ export default {
             );
         }
 
-        const rawRecord = await env.KEYS_KV.get(`key:${accessKey}`);
-        if (!rawRecord) {
-            return jsonResponse(
-                { ok: false, error: "Mã khóa không tồn tại hoặc nhập chưa đúng." },
-                403
-            );
+        const check = await loadAndValidateKey(env.KEYS_KV, accessKey, deviceId, {
+            bindDevice: true,
+        });
+        if (!check.ok) {
+            return jsonResponse({ ok: false, error: check.error }, check.status);
         }
 
-        const record = JSON.parse(rawRecord);
-
-        if (record.active === false) {
-            return jsonResponse({ ok: false, error: "Mã khóa này đã bị giáo viên khóa." }, 403);
-        }
-        if (record.expiresAt && Date.now() > Date.parse(record.expiresAt)) {
-            return jsonResponse({ ok: false, error: "Mã khóa đã hết thời hạn sử dụng." }, 403);
-        }
-        if (!record.unlimited && typeof record.max === "number" && record.used >= record.max) {
-            return jsonResponse(
-                { ok: false, error: `Mã khóa đã dùng hết ${record.max} lượt cho phép.` },
-                403
-            );
-        }
-        if (deviceId) {
-            if (!record.deviceId) {
-                record.deviceId = deviceId;
-                record.boundAt = new Date().toISOString();
-                await env.KEYS_KV.put(`key:${accessKey}`, JSON.stringify(record));
-            } else if (record.deviceId !== deviceId) {
-                return jsonResponse(
-                    {
-                        ok: false,
-                        error: "Mã khóa này đã được kích hoạt cố định trên một thiết bị khác.",
-                    },
-                    403
-                );
-            }
-        }
+        const record = check.record;
 
         const modelMap = {
-            "gemini-3.6-flash": "gemini-3.6-flash",
-            "gemini-3.6-flash-lite": "gemini-3.6-flash-lite",
-            "gemini-3.8-flash": "gemini-3.8-pro",
+            "gemini-2.5-flash": "gemini-2.5-flash",
+            "gemini-2.5-flash-lite": "gemini-2.5-flash-lite",
+            "gemini-2.5-pro": "gemini-2.5-pro",
         };
         const targetGeminiModel = modelMap[requestedModel] || requestedModel;
 
@@ -334,7 +342,7 @@ export default {
 
             record.used = (record.used || 0) + 1;
             record.lastUsedAt = new Date().toISOString();
-            await env.KEYS_KV.put(`key:${accessKey}`, JSON.stringify(record));
+            await saveKeyRecord(env.KEYS_KV, accessKey, record);
 
             return jsonResponse({
                 ok: true,
