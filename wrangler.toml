@@ -1,4 +1,4 @@
-name = "quiet-glitter-7936"
+name = "ai-api-proxy"
 main = "worker.js"
 compatibility_date = "2025-11-01"
 
