@@ -1,8 +1,14 @@
-// Cấu hình kết nối tới Cloudflare Worker cho ứng dụng Gia Sư AI Toán Phổ Thông
-window.APP_CONFIG = {
-    WORKER_URL: "https://ai-api-proxy.tuan6839.workers.dev/",
-    DEFAULT_MODEL: "gemini-3.6-flash",
-    DEFAULT_DIFFICULTY: "chuan",
-    APP_TITLE: "Gia Sư AI Toán Phổ Thông (Lớp 1 - 12, CT 2018)",
-    AUTHOR: "Nguyễn Anh Tuấn – THPT Trần Văn Dư"
-};
+const workerEndpoint = String(window.APP_CONFIG?.WORKER_URL || "").trim().replace(/\/+$/, "");
+
+async function callWorker(payload) {
+    const res = await fetch(workerEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok || data.ok === false || data.success === false) {
+        throw new Error(data.error || `Lỗi kết nối Worker (HTTP ${res.status})`);
+    }
+    return data;
+}
